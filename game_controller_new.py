@@ -21,12 +21,12 @@ class Game:
         if objects is not None:
             for obj in objects:
                 self.add_background_object(obj)
-        if keys is not None:
-            for key in keys:
-                self.add_key(key)
         if walls is not None:
             for wall in walls:
                 self.add_wall(wall)
+        if keys is not None:
+            for key in keys:
+                self.add_key(key)
 
         if buttons is not None:
             for button in buttons:
@@ -56,7 +56,7 @@ class Game:
         self.add_into_everything((self.keys[-1]).door)
 
     def add_wall(self, wall):
-        self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3]))
+        self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3], wall[4]))
         self.add_into_everything(self.walls[-1])
 
     def add_button(self, button):
@@ -80,8 +80,8 @@ class Game:
                 if object.get_pos()[1] <= self.everything[i].get_pos()[1] and not inserted:
                     self.everything.insert(i, object)
                     inserted = True
-                if not inserted:
-                    self.everything.append(object)
+            if not inserted:
+                self.everything.append(object)
         else:
             self.everything.append(object)
 
@@ -171,8 +171,8 @@ class Game:
         return move
 
     def make_swap(self):
-        if not self.check_collisions((self.player.get_s_end_pos()[0], self.player.get_s_end_pos()[1] + self.player.get_size())):
-            self.move_character_by_pos((self.player.get_s_end_pos()[0], self.player.get_s_end_pos()[1] + self.player.get_size()))
+        if not self.check_collisions((self.player.get_s_end_pos()[0] - self.player.get_size() / 4, self.player.get_s_end_pos()[1] + self.player.get_size() / 2)):
+            self.move_character_by_pos((self.player.get_s_end_pos()[0] - self.player.get_size() / 4, self.player.get_s_end_pos()[1] + self.player.get_size() / 2))
             self.player.s_rotate_by(180)
             return True
         else:

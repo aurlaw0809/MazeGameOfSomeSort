@@ -1,13 +1,11 @@
 import pygame
 import random
 from button_class import Button
-#TODO THE SHADOW POS RECT JAZZ
+#TODO THE SHADOW CLIPPING JAZZ - PROBABLY WITH TRIANGLES IF THATS EVEN POSSIBLE
 
 #from game_pygame_interface_new import PIXEL_SCALER
 
 PIXEL_SCALER = 3
-
-WALL_HEIGHT = PIXEL_SCALER * 4
 
 class GameObject:
     def __init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour):
@@ -67,24 +65,32 @@ class GameObject:
         pass
 
 class Wall(GameObject):
-    def __init__(self, controller, name, pos, size, images, solid=True, transparent=False, interactable=False, image=None, colour=None):
+    def __init__(self, controller, name, pos, size, images, thick, solid=True, transparent=False, interactable=False, image=None, colour=None):
         GameObject.__init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour)
 
-        self.collision_rect = pygame.Rect(self.pos[0], self.pos[1] - WALL_HEIGHT, self.size, WALL_HEIGHT)
+        if thick:
+            self.wall_height = PIXEL_SCALER * 16
+        else:
+            self.wall_height = PIXEL_SCALER * 4
+
+        self.collision_rect = pygame.Rect(self.pos[0], self.pos[1] - self.wall_height, self.size, self.wall_height)
         self.images = images
         self.lower_image = pygame.image.load(images[0]).convert_alpha()
         self.lower_image = pygame.transform.scale(self.lower_image, (self.size, self.size))
         self.upper_image = pygame.image.load(images[1]).convert_alpha()
         self.upper_image = pygame.transform.scale(self.upper_image, (self.size, self.size))
+        self.border_image = pygame.image.load(images[2]).convert_alpha()
+        self.border_image = pygame.transform.scale(self.border_image, (self.size, self.size))
 
     def draw(self, screen, offset):
         lower_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size- offset[1], self.size, self.size)
         upper_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size * 2 - offset[1], self.size, self.size)
         screen.blit(self.lower_image, lower_rect)
         screen.blit(self.upper_image, upper_rect)
+        screen.blit(self.border_image, upper_rect)
 
     def draw_collision_rect(self, screen, offset):
-        drawn_collision_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - WALL_HEIGHT - offset[1], self.size, WALL_HEIGHT)
+        drawn_collision_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.wall_height - offset[1], self.size, self.wall_height)
         pygame.draw.rect(screen, self.colour, drawn_collision_rect)
 
 #--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -200,7 +206,7 @@ class Player(GameObject):
     def move_to_pos(self, pos):
         self.pos = pos
         self.collision_rect = pygame.Rect(self.pos[0] + self.size / 4, self.pos[1] - self.size /2, self.size / 2, self.size / 2)
-        self.image_rect.move(self.pos[0], self.pos[0] - self.image.get_height())
+        self.image_rect.move(self.pos[0], self.pos[1])
 
 #--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #changing shape of shadow, setters with keys
@@ -219,8 +225,8 @@ class Player(GameObject):
                 self.s_length = 0
         elif key == 'L':
             self.s_length += 1
-            if self.s_length >= 6:
-                self.s_length = 6
+            if self.s_length >= 4:
+                self.s_length = 4
 
     def s_rotate_by(self, degrees):
         self.s_angle += degrees
@@ -260,10 +266,10 @@ class Player(GameObject):
 
         pygame.draw.rect(screen, 'green', drawn_s_end_pos_rect)
 
-        '''
+
         self.drawn_collision_rect = pygame.Rect(self.collision_rect.x - offset[0], self.collision_rect.y - offset[1], self.size // 2, self.size // 2)
         pygame.draw.rect(screen, 'blue', self.drawn_collision_rect)
-        '''
+
 
     def draw_shadow_separate(self, screen, offset):
         self.update_shadow_image()
@@ -340,6 +346,7 @@ class Player(GameObject):
 
 
 
+
 class Key(GameObject):
     def __init__(self, controller, name, pos, size, key_images, colour, door_pos, door_size, door_images):
         GameObject.__init__(self, controller, name, pos, size, False, True, True, None, colour)
@@ -397,6 +404,7 @@ class Key(GameObject):
 class Door(Key):
     def __init__(self, controller, name, pos, size, image, colour, button):
         GameObject.__init__(self, controller, name, pos, size, True, False, True, None, colour)
+        self.wall_height = PIXEL_SCALER * 4
         self.door_open = False
         self.key_found = False
         self.interaction_radius = self.size
@@ -409,7 +417,7 @@ class Door(Key):
 
         self.image = pygame.image.load(self.images[0]).convert_alpha()
 
-        self.collision_rect = pygame.Rect(self.pos[0], self.pos[1] - WALL_HEIGHT, self.size, WALL_HEIGHT)
+        self.collision_rect = pygame.Rect(self.pos[0], self.pos[1] - self.wall_height, self.size, self.wall_height)
 
     def get_key_found(self):
         return self.key_found
@@ -445,13 +453,13 @@ class Door(Key):
 
     def draw_collision_rect(self, screen, offset):
         if not self.door_open:
-            drawn_collision_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - WALL_HEIGHT - offset[1], self.size, WALL_HEIGHT)
+            drawn_collision_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.wall_height - offset[1], self.size, self.wall_height)
             pygame.draw.rect(screen, self.colour, drawn_collision_rect)
 
     def draw_interaction_circle(self, screen, offset):
         if not self.door_open:
             pygame.draw.circle(screen, 'blue', (self.pos[0] + self.size // 2 - offset[0], self.pos[1] - offset[1]), self.interaction_radius)
-            pygame.draw.circle(screen, 'blue', (self.pos[0] + self.size // 2 - offset[0], self.pos[1] - WALL_HEIGHT - offset[1]), self.interaction_radius)
+            pygame.draw.circle(screen, 'blue', (self.pos[0] + self.size // 2 - offset[0], self.pos[1] - self.wall_height - offset[1]), self.interaction_radius)
 
     def interact(self):
         if self.key_found:
