@@ -1,17 +1,19 @@
-from game_objects_new import GameObject, Player, Key, Wall
+from game_objects_new import GameObject, Player, Key, Wall, TextBox, NPC
 from button_class import Button
 import pygame
 
 #TODO BUTTONS
 
 class Game:
-    def __init__(self, objects, keys, player, walls, buttons, e_buttons, scavenger):
+    def __init__(self, objects, keys, player, walls, buttons, e_buttons, scavenger, text_boxes, npcs):
         self.player = (Player(self, player[0], player[1], player[2], player[3], player[4]))
         self.backgrounds = []
         self.walls = []
         self.keys = []
+        self.npcs = []
         self.everything = []
 
+        self.text_boxes = []
         self.e_buttons = []
         self.scavenger = []
 
@@ -27,6 +29,9 @@ class Game:
         if keys is not None:
             for key in keys:
                 self.add_key(key)
+        if npcs is not None:
+            for npc in npcs:
+                self.add_npc(npc)
 
         if buttons is not None:
             for button in buttons:
@@ -37,6 +42,9 @@ class Game:
         if scavenger is not None:
             for scavenger in scavenger:
                 self.add_scavenger(scavenger)
+        if text_boxes is not None:
+            for text_box in text_boxes:
+                self.add_text_box(text_box)
 
 
 
@@ -59,6 +67,10 @@ class Game:
         self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3], wall[4]))
         self.add_into_everything(self.walls[-1])
 
+    def add_npc(self, npc):
+        self.npcs.append(NPC(self, npc[0], npc[1], npc[2], npc[3], npc[4]))
+        self.add_into_everything(self.npcs[-1])
+
     def add_button(self, button):
         self.buttons.append(Button(button[0], button[1], button[2], button[3], button[4], button[5], button[6], button[7], button[8], button[9], button[10], button[11], button[12], button[13], button[14], button[15], button[16]))
         self.add_into_ui(self.buttons[-1])
@@ -69,6 +81,10 @@ class Game:
     def add_scavenger(self, button):
         self.scavenger.append(Button(button[0], button[1], button[2], button[3], button[4], button[5], button[6], button[7], button[8], button[9], button[10], button[11], button[12], button[13], button[14], button[15], button[16]))
         self.add_into_ui(self.scavenger[-1])
+
+    def add_text_box(self, text_box):
+        self.text_boxes.append(TextBox(self, text_box[0], text_box[1], text_box[2], text_box[3], text_box[4]))
+        self.add_into_ui(self.text_boxes[-1])
 
     def add_into_ui(self, object):
         self.ui.append(object)

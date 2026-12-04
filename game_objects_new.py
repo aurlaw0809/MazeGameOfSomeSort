@@ -1,11 +1,14 @@
 import pygame
 import random
 from button_class import Button
+from trials.objects_old import Object
+
 #TODO THE SHADOW CLIPPING JAZZ - PROBABLY WITH TRIANGLES IF THATS EVEN POSSIBLE
 
 #from game_pygame_interface_new import PIXEL_SCALER
 
 PIXEL_SCALER = 3
+PIXEL_SCALER_UI = 3
 
 class GameObject:
     def __init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour):
@@ -92,6 +95,11 @@ class Wall(GameObject):
     def draw_collision_rect(self, screen, offset):
         drawn_collision_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.wall_height - offset[1], self.size, self.wall_height)
         pygame.draw.rect(screen, self.colour, drawn_collision_rect)
+
+class GlassWall(Wall):
+    def __init__(self, controller, name, pos, size, images, thick):
+        Wall.__init__(self, controller, name, pos, size, images, thick, solid=True, transparent=True, interactable=False, image=None, colour=None)
+
 
 #--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #__init__
@@ -464,3 +472,84 @@ class Door(Key):
     def interact(self):
         if self.key_found:
             self.set_door_open()
+
+class NPC(GameObject):
+    def __init__(self, controller, name, pos, size, images, icon):
+        GameObject.__init__(self, controller, name, pos, size, solid=True, transparent=True, interactable=True, image=images[0], colour=None)
+
+        self.images = images
+        self.interacting = False
+        self.current_text_box = None
+        self.first_text_box = None
+        self.icon = icon
+        self.text_font = pygame.font.Font('assets/fonts/pressstart2p.ttf', 20)
+        self.text_colour = (255, 255, 255)
+
+    def get_icon(self):
+        return self.icon
+    def set_icon(self, icon):
+        self.icon = icon
+
+    def add_text_box(self, text_box):
+        self.first_text_box = text_box
+        self.current_text_box = text_box
+
+    def interact(self):
+        self.interacting = not self.interacting
+
+    def draw(self, screen, offset):
+        GameObject.draw(self, screen, offset)
+        if self.interacting and self.current_text_box is not None:
+            self.current_text_box.draw()
+
+class TextBox:
+    def __init__(self, controller, screen, name, pos, text, npc):
+        self.controller = controller
+        self.text = text
+        self.text_font = pygame.font.Font('assets/fonts/rubb.ttf', 16)
+        self.text_colour = (255, 255, 255)
+        self.name = name
+        self.pos = pos
+        self.selected = False
+        self.screen = screen
+
+        self.text = self.text_font.render(f"{self.text}", True, self.text_colour)
+
+        self.next_box = None
+
+        self.text_bg = pygame.image.load('assets/text_box_interactions/text_bg.png').convert_alpha()
+        self.text_bg = pygame.transform.scale(self.text_bg, (self.text_bg.get_width() * PIXEL_SCALER_UI, self.text_bg.get_height() * PIXEL_SCALER_UI))
+        self.text_bg_rect = pygame.Rect(pos[0], pos[1] - self.text_bg.get_height(), self.text_bg.get_width(), self.text_bg.get_height())
+
+        self.icon_bg = pygame.image.load('assets/text_box_interactions/icon_bg.png').convert_alpha()
+        self.icon_bg = pygame.transform.scale(self.icon_bg, (self.icon_bg.get_width() * PIXEL_SCALER_UI, self.icon_bg.get_height() * PIXEL_SCALER_UI))
+        self.icon_bg_rect = pygame.Rect(pos[0] + 80 * PIXEL_SCALER_UI, pos[1] - self.icon_bg.get_height() - 7 * PIXEL_SCALER_UI, self.icon_bg.get_width(), self.icon_bg.get_height())
+
+
+        if npc is not None:
+            self.icon = pygame.image.load(npc.get_icon()).convert_alpha()
+            self.icon = pygame.transform.scale(self.icon, (npc.get_icon_size(), self.icon.get_height() * npc.get_icon_size() / self.icon.get_height()))
+            self.icon_rect = pygame.Rect(pos[0] + 82 * PIXEL_SCALER_UI, pos[1] - self.icon_bg.get_height() - 9 * PIXEL_SCALER_UI, self.icon.get_width(), self.icon.get_height())
+        else:
+            self.icon = None
+
+    def draw(self):
+        self.screen.blit(self.text_bg, self.text_bg_rect)
+        self.screen.blit(self.icon_bg, self.icon_bg_rect)
+        self.screen.blit(self.text, (self.text_bg_rect.x + 8 * PIXEL_SCALER_UI, self.text_bg_rect.y + 8 * PIXEL_SCALER_UI))
+
+
+    def set_selected(self, selected):
+        self.selected = selected
+    def get_selected(self):
+        return self.selected
+    def add_next_box(self, next_box):
+        self.next_box = next_box
+
+    def interact(self):
+        self.selected = False
+        if self.next_box is not None:
+            self.next_box.set_selected(True)
+
+
+

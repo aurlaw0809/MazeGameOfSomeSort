@@ -71,7 +71,8 @@ class GameGUI:
         keys = [['test_key', (100, 100), 11 * PIXEL_SCALER, GREEN_FROG_KEY, 'red', (500 + 16 * PIXEL_SCALER, 500),
                  17 * PIXEL_SCALER, EXIT_DOOR],
                 ['test_key2', (0, 0), 11 * PIXEL_SCALER, BLUE_FROG_KEY, 'red', (500 - 16 * PIXEL_SCALER, 500),
-                 17 * PIXEL_SCALER, EXIT_DOOR], ]
+                 17 * PIXEL_SCALER, EXIT_DOOR],
+                ]
 
         self.bg = pygame.image.load("assets/test_bg/img.png")
         self.bg = pygame.transform.scale(self.bg, (800, 800))
@@ -84,6 +85,9 @@ class GameGUI:
 
         BUTTON_PADDING = 70
 
+        text_boxes = [[self.screen, 'test_text_box', (20 + 16 * 11 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING + 16 * PIXEL_SCALER_UI), 'test text', None]]
+
+        npcs = [['starchy_NPC_test', (1200, 1200), 16 * PIXEL_SCALER, [STARCHY['S'][1]], 'assets/text_box_interactions/test_icon.png']]
         #order = A, D, S, W, O, P
         buttons = [[self.screen, 20, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/a_key/1.png', 'assets/buttons/a_key/2.png']],
                    [self.screen, 20 + 16 * 2 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/d_key/1.png', 'assets/buttons/d_key/2.png']],
@@ -107,7 +111,8 @@ class GameGUI:
                      [self.screen, 20 + 16 * 9 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/frog_green/1.png', 'assets/buttons/frog_green/3.png', 'assets/buttons/frog_green/2.png']],
                      ]
 
-        self.game = Game(objects, keys, player, walls, buttons, e_buttons, scavenger)
+
+        self.game = Game(objects, keys, player, walls, buttons, e_buttons, scavenger, text_boxes, npcs)
         self.game.set_up()
 
         game_keys = self.game.get_keys()
