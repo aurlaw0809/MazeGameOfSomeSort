@@ -1,5 +1,6 @@
 import pygame
 import random
+import numpy as np
 from button_class import Button
 from trials.objects_old import Object
 
@@ -49,6 +50,9 @@ class GameObject:
         return self.interaction_radius
     def get_collision_rect(self):
         return self.collision_rect
+
+    def collides_with_point(self, point):
+        return self.collision_rect.collidepoint(point)
 
     def draw(self, screen, offset):
         if self.image is None:
@@ -279,8 +283,9 @@ class Player(GameObject):
         pygame.draw.rect(screen, 'blue', self.drawn_collision_rect)
 
 
-    def draw_shadow_separate(self, screen, offset):
+    def draw_shadow_separate(self, screen, offset, objects):
         self.update_shadow_image()
+        self.clip_shadow(objects)
         if self.s_length != 0:
             screen.blit(self.shadow_image, (self.shadow_pos[0] - offset[0], self.shadow_pos[1] - offset[1]))
 
@@ -339,7 +344,35 @@ class Player(GameObject):
         self.shadow_pos = (corner_x, corner_y)
         self.s_end_pos_rect = pygame.Rect(r_corner_x + self.size / 4, r_corner_y, self.size / 2, self.size / 2)
 
+#----------------
+    def clip_shadow(self, obstacles):
 
+        original = self.shadow_image.copy()
+
+        width, height = original.get_size()
+
+        origin = (self.pos[0] + self.size / 2, self.pos[1])
+
+        for y in range(height):
+            for x in range(width):
+
+                if original.get_at((x, y)).a == 0:
+                    continue
+
+                world_x = int(self.shadow_pos[0] + x)
+                world_y = int(self.shadow_pos[1] + y)
+
+                for obstacle in obstacles:
+
+                    rect = obstacle.get_collision_rect()
+
+                    intersection = rect.clipline(origin, (world_x, world_y))
+
+                    if intersection:
+                        original.set_at((x, y), (0, 0, 0, 0))
+                        break
+
+        self.shadow_image = original
 
 
 
@@ -506,8 +539,8 @@ class TextBox:
     def __init__(self, controller, screen, name, pos, text, npc):
         self.controller = controller
         self.text = text
-        self.text_font = pygame.font.Font('assets/fonts/rubb.ttf', 16)
-        self.text_colour = (255, 255, 255)
+        self.text_font = pygame.font.Font('assets/fonts/pixeled.ttf', 8*PIXEL_SCALER_UI)
+        self.text_colour = (98, 78, 80)
         self.name = name
         self.pos = pos
         self.selected = False
@@ -536,7 +569,7 @@ class TextBox:
     def draw(self):
         self.screen.blit(self.text_bg, self.text_bg_rect)
         self.screen.blit(self.icon_bg, self.icon_bg_rect)
-        self.screen.blit(self.text, (self.text_bg_rect.x + 8 * PIXEL_SCALER_UI, self.text_bg_rect.y + 8 * PIXEL_SCALER_UI))
+        self.screen.blit(self.text, (self.text_bg_rect.x + 4 * PIXEL_SCALER_UI, self.text_bg_rect.y + 0 * PIXEL_SCALER_UI))
 
 
     def set_selected(self, selected):

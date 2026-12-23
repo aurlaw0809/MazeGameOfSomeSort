@@ -326,11 +326,11 @@ class GameGUI:
         shadow_drawn = False
         for thing in self.game.get_everything():
             if self.player.get_s_end_pos()[1] <= thing.get_pos()[1] and not shadow_drawn:
-                self.player.draw_shadow_separate(self.screen, self.offset)
+                self.player.draw_shadow_separate(self.screen, self.offset, self.game.get_everything())
                 shadow_drawn = True
             if self.player.get_pos()[1] <= thing.get_pos()[1] and not player_drawn:
                 if not shadow_drawn:
-                    self.player.draw_shadow_separate(self.screen, self.offset)
+                    self.player.draw_shadow_separate(self.screen, self.offset, self.game.get_everything())
                     shadow_drawn = True
                 self.player.draw_player_separate(self.screen, self.offset)
                 player_drawn = True
@@ -342,7 +342,7 @@ class GameGUI:
 
             thing.draw(self.screen, self.offset)
         if not shadow_drawn:
-            self.player.draw_shadow_separate(self.screen, self.offset)
+            self.player.draw_shadow_separate(self.screen, self.offset, self.game.get_everything())
         if not player_drawn:
             self.player.draw_player_separate(self.screen, self.offset)
 
