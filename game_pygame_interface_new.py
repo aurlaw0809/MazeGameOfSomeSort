@@ -21,6 +21,8 @@ GREEN_WALL_2 = ['assets/walls/green_flowers/B4.png', 'assets/walls/green_flowers
 GREEN_WALL_3 = ['assets/walls/green_flowers/B3.png', 'assets/walls/green_flowers/T3.png', 'assets/walls/borders/white/vertical_3.png']
 GREEN_WALL_4 = ['assets/walls/green_flowers/B1.png', 'assets/walls/green_flowers/T1.png', 'assets/walls/borders/white/horizontal_1.png']
 
+GLASS_WALL = 'assets/walls/window.png'
+
 STARCHY = {
             'S': ['assets/starchy/S0.png', 'assets/starchy/S1.png', 'assets/starchy/S2.png', 'assets/starchy/S3.png',
                   'assets/starchy/S4.png', 'assets/starchy/S5.png', 'assets/starchy/S6.png'],
@@ -65,6 +67,9 @@ class GameGUI:
                  ['wall_5', (500, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_3, False],
                  ['wall_6', (500 - 16 * PIXEL_SCALER, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_4, False]
                  ]
+
+        glass_walls = [['g_wall_1', (500 - 48 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GLASS_WALL],
+                       ]
 
         player = ['starchy', self.starting_player_pos, 16 * PIXEL_SCALER, 10, player_images]
 
@@ -112,7 +117,7 @@ class GameGUI:
                      ]
 
 
-        self.game = Game(objects, keys, player, walls, buttons, e_buttons, scavenger, text_boxes, npcs)
+        self.game = Game(objects, keys, player, walls, glass_walls, buttons, e_buttons, scavenger, text_boxes, npcs)
         self.game.set_up()
 
         game_keys = self.game.get_keys()

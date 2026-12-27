@@ -101,8 +101,16 @@ class Wall(GameObject):
         pygame.draw.rect(screen, self.colour, drawn_collision_rect)
 
 class GlassWall(Wall):
-    def __init__(self, controller, name, pos, size, images, thick):
-        Wall.__init__(self, controller, name, pos, size, images, thick, solid=True, transparent=True, interactable=False, image=None, colour=None)
+    def __init__(self, controller, name, pos, size, image, thick=False):
+        Wall.__init__(self, controller, name, pos, size, [image, image, image], thick, solid=True, transparent=True, interactable=False, image=None, colour=None)
+
+    def draw(self, screen, offset):
+        surface = pygame.Surface((self.size, self.size * 2), pygame.SRCALPHA)
+        surface.fill((207, 255, 249, 100))
+        screen.blit(surface, (self.pos[0] - offset[0], self.pos[1] - self.size * 2 - offset[1]))
+
+        Wall.draw(self, screen, offset)
+
 
 
 #--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -132,13 +140,12 @@ class Player(GameObject):
         self.s_angle = 315
         self.s_length = 1
         self.s_end_pos_rect = None
+        self.shadow_clipped = False
 
         self.rotating_c = False
         self.rotating_ac = False
 
         self.s_colour = (30, 30, 30, 100)
-
-        self.cropped = False
 
         self.update_shadow_image()
 
@@ -174,6 +181,8 @@ class Player(GameObject):
         return self.moving
     def get_walking_slower_down(self):
         return self.walking_slower_down
+    def get_shadow_clipped(self):
+        return self.shadow_clipped
 
 #--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 #setters
@@ -345,34 +354,93 @@ class Player(GameObject):
         self.s_end_pos_rect = pygame.Rect(r_corner_x + self.size / 4, r_corner_y, self.size / 2, self.size / 2)
 
 #----------------
+
     def clip_shadow(self, obstacles):
 
-        original = self.shadow_image.copy()
+        width, height = self.shadow_image.get_size()
 
-        width, height = original.get_size()
+        origin_x = self.pos[0] + self.size / 2
+        origin_y = self.pos[1]
 
-        origin = (self.pos[0] + self.size / 2, self.pos[1])
+        rects = [obstacle.get_collision_rect() for obstacle in obstacles if not obstacle.get_transparent()]
 
-        for y in range(height):
-            for x in range(width):
+        xs = (self.shadow_pos[0] + np.arange(width)).astype(int)[:, None]
+        ys = (self.shadow_pos[1] + np.arange(height)).astype(int)[None, :]
 
-                if original.get_at((x, y)).a == 0:
-                    continue
+        dx = xs - origin_x
+        dy = ys - origin_y
 
-                world_x = int(self.shadow_pos[0] + x)
-                world_y = int(self.shadow_pos[1] + y)
+        blocked = np.zeros((width, height), dtype=bool)
 
-                for obstacle in obstacles:
+        for rect in rects:
+            with np.errstate(divide='ignore', invalid='ignore'):
+                tx1 = np.divide(
+                    rect.left - origin_x, dx,
+                    out=np.zeros_like(dx, dtype=float),
+                    where=dx != 0
+                )
 
-                    rect = obstacle.get_collision_rect()
+                tx2 = np.divide(
+                    rect.right - origin_x, dx,
+                    out=np.zeros_like(dx, dtype=float),
+                    where=dx != 0
+                )
 
-                    intersection = rect.clipline(origin, (world_x, world_y))
+                ty1 = np.divide(
+                    rect.top - origin_y, dy,
+                    out=np.zeros_like(dy, dtype=float),
+                    where=dy != 0
+                )
 
-                    if intersection:
-                        original.set_at((x, y), (0, 0, 0, 0))
-                        break
+                ty2 = np.divide(
+                    rect.bottom - origin_y, dy,
+                    out=np.zeros_like(dy, dtype=float),
+                    where=dy != 0
+                )
 
-        self.shadow_image = original
+            x_enter = np.where(dx == 0, -np.inf, np.minimum(tx1, tx2))
+            x_exit = np.where(dx == 0, np.inf, np.maximum(tx1, tx2))
+
+            y_enter = np.where(dy == 0, -np.inf, np.minimum(ty1, ty2))
+            y_exit = np.where(dy == 0, np.inf, np.maximum(ty1, ty2))
+
+            x_valid = (dx != 0) | (
+                    (origin_x >= rect.left) & (origin_x <= rect.right)
+            )
+
+            y_valid = (dy != 0) | (
+                    (origin_y >= rect.top) & (origin_y <= rect.bottom)
+            )
+
+            entry = np.maximum(x_enter, y_enter)
+            exit = np.minimum(x_exit, y_exit)
+
+            intersection = (
+                    x_valid &
+                    y_valid &
+                    (entry <= exit) &
+                    (exit >= 0) &
+                    (entry <= 1)
+            )
+
+            blocked |= intersection
+
+        alpha = pygame.surfarray.pixels_alpha(self.shadow_image)
+
+        visible_pixels = alpha > 0
+
+        total_pixels = np.count_nonzero(visible_pixels)
+        blocked_pixels = np.count_nonzero(blocked & visible_pixels)
+
+        if total_pixels > 0:
+            clipped_percentage = blocked_pixels / total_pixels
+        else:
+            clipped_percentage = 0
+
+        self.shadow_clipped = clipped_percentage > 0.3
+
+        alpha[blocked] = 0
+        del alpha
 
 
 
@@ -487,7 +555,10 @@ class Door(Key):
             image = self.images[0]
         self.image = pygame.image.load(image).convert_alpha()
         self.image = pygame.transform.scale(self.image, (self.size, self.image.get_height() * self.size / self.image.get_width()))
-        self.image_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.image.get_height() - offset[1], self.size, self.image.get_height() * self.size / self.image.get_width())
+        if not self.door_open:
+            self.image_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.image.get_height() - offset[1], self.size, self.image.get_height() * self.size / self.image.get_width())
+        else:
+            self.image_rect = pygame.Rect(self.pos[0] - offset[0] - PIXEL_SCALER, self.pos[1] - self.image.get_height() - offset[1], self.size, self.image.get_height() * self.size / self.image.get_width())
 
         screen.blit(self.image, self.image_rect)
 
@@ -539,7 +610,7 @@ class TextBox:
     def __init__(self, controller, screen, name, pos, text, npc):
         self.controller = controller
         self.text = text
-        self.text_font = pygame.font.Font('assets/fonts/pixeled.ttf', 8*PIXEL_SCALER_UI)
+        self.text_font = pygame.font.Font('assets/fonts/pixeled.ttf', 5*PIXEL_SCALER_UI)
         self.text_colour = (98, 78, 80)
         self.name = name
         self.pos = pos

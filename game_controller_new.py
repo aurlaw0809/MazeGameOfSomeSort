@@ -1,14 +1,15 @@
-from game_objects_new import GameObject, Player, Key, Wall, TextBox, NPC
+from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, NPC
 from button_class import Button
 import pygame
 
 #TODO BUTTONS
 
 class Game:
-    def __init__(self, objects, keys, player, walls, buttons, e_buttons, scavenger, text_boxes, npcs):
+    def __init__(self, objects, keys, player, walls, glass_walls, buttons, e_buttons, scavenger, text_boxes, npcs):
         self.player = (Player(self, player[0], player[1], player[2], player[3], player[4]))
         self.backgrounds = []
         self.walls = []
+        self.glass_walls = []
         self.keys = []
         self.npcs = []
         self.everything = []
@@ -26,6 +27,9 @@ class Game:
         if walls is not None:
             for wall in walls:
                 self.add_wall(wall)
+        if glass_walls is not None:
+            for glass_wall in glass_walls:
+                self.add_glass_wall(glass_wall)
         if keys is not None:
             for key in keys:
                 self.add_key(key)
@@ -66,6 +70,10 @@ class Game:
     def add_wall(self, wall):
         self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3], wall[4]))
         self.add_into_everything(self.walls[-1])
+
+    def add_glass_wall(self, glass_wall):
+        self.glass_walls.append(GlassWall(self, glass_wall[0], glass_wall[1], glass_wall[2], glass_wall[3]))
+        self.add_into_everything(self.glass_walls[-1])
 
     def add_npc(self, npc):
         self.npcs.append(NPC(self, npc[0], npc[1], npc[2], npc[3], npc[4]))
@@ -110,6 +118,12 @@ class Game:
     def get_buttons(self):
         return self.buttons
 
+    def get_walls(self):
+        return self.walls
+
+    def get_glass_walls(self):
+        return self.glass_walls
+
     def get_e_buttons(self):
         return self.e_buttons
 
@@ -124,17 +138,13 @@ class Game:
 
     def check_collisions(self, new_pos):
         new_rect = pygame.Rect(new_pos[0] + self.player.get_size() / 4, new_pos[1] - self.player.get_size() / 2, self.player.get_size() / 2, self.player.get_size() / 2)
-        for thing in self.backgrounds:
+        for thing in self.everything:
             if pygame.Rect.colliderect(new_rect, thing.get_collision_rect()):
                 if thing.get_solid():
                     return True
-        for door in self.keys:
-            if pygame.Rect.colliderect(new_rect, door.door.get_collision_rect()):
-                if door.door.get_solid():
-                    return True
-        for wall in self.walls:
-            if pygame.Rect.colliderect(new_rect, wall.get_collision_rect()):
-                if wall.get_solid():
+        for key in self.keys:
+            if pygame.Rect.colliderect(new_rect, key.door.get_collision_rect()):
+                if key.door.get_solid():
                     return True
         return False
 
@@ -187,7 +197,7 @@ class Game:
         return move
 
     def make_swap(self):
-        if not self.check_collisions((self.player.get_s_end_pos()[0] - self.player.get_size() / 4, self.player.get_s_end_pos()[1] + self.player.get_size() / 2)):
+        if not self.check_collisions((self.player.get_s_end_pos()[0] - self.player.get_size() / 4, self.player.get_s_end_pos()[1] + self.player.get_size() / 2)) and not self.player.get_shadow_clipped():
             self.move_character_by_pos((self.player.get_s_end_pos()[0] - self.player.get_size() / 4, self.player.get_s_end_pos()[1] + self.player.get_size() / 2))
             self.player.s_rotate_by(180)
             return True
