@@ -1,5 +1,6 @@
 import pygame
 from game_controller_new import Game
+from game_objects_new import NPC
 
 BACKGROUND_COLORS = {'W': (120, 176, 69),
                      'S': (204, 111, 61),
@@ -35,6 +36,7 @@ STARCHY = {
 
 PIXEL_SCALER = 3
 PIXEL_SCALER_UI = 3
+BUTTON_PADDING = 70
 
 
 class GameGUI:
@@ -56,8 +58,6 @@ class GameGUI:
         player_images = STARCHY
 
         self.starting_player_pos = (SCREEN_SIZE[0] // 2 - 50, SCREEN_SIZE[1] // 2)
-
-        objects = []
 
         walls = [['wall_1', (500, 500), 16 * PIXEL_SCALER, GREEN_WALL, True, False],
                  ['wall_2', (500 + 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False, False],
@@ -88,11 +88,10 @@ class GameGUI:
         self.offset = (0, 0)
         self.offset_speed = 10
 
-        BUTTON_PADDING = 70
-
+        '''
         text_boxes = [[self.screen, 'test_text_box', (20 + 16 * 11 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING + 16 * PIXEL_SCALER_UI), 'test text', None]]
-
-        npcs = [['starchy_NPC_test', (1200, 1200), 16 * PIXEL_SCALER, [STARCHY['S'][1]], 'assets/text_box_interactions/test_icon.png']]
+        '''
+        npcs = [['starchy_NPC_test', (1200, 1200), 16 * PIXEL_SCALER, [STARCHY['S'][1]], 'assets/text_box_interactions/test_icon.png', [[1, 'hello'], [None, 'goodbye']], self.screen]]
         #order = A, D, S, W, O, P
         buttons = [[self.screen, 20, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/a_key/1.png', 'assets/buttons/a_key/2.png']],
                    [self.screen, 20 + 16 * 2 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/d_key/1.png', 'assets/buttons/d_key/2.png']],
@@ -117,7 +116,7 @@ class GameGUI:
                      ]
 
 
-        self.game = Game(objects, keys, player, walls, glass_walls, buttons, e_buttons, scavenger, text_boxes, npcs)
+        self.game = Game(keys, player, walls, glass_walls, buttons, e_buttons, scavenger, npcs)
         self.game.set_up()
 
         game_keys = self.game.get_keys()
@@ -220,6 +219,8 @@ class GameGUI:
                     else:
                         for object in possibilities:
                             object.interact()
+                            if isinstance(object, NPC):
+                                self.player.set_interacting_npc(object)
 
             if event.type == pygame.KEYUP and self.running:
 
@@ -291,6 +292,8 @@ class GameGUI:
                     else:
                         for object in possibilities:
                             object.interact()
+                            if isinstance(object, NPC):
+                                self.player.set_interacting_npc(object)
                 else:
                     self.current_e_button.make_inactive()
 
@@ -339,6 +342,7 @@ class GameGUI:
                     shadow_drawn = True
                 self.player.draw_player_separate(self.screen, self.offset)
                 player_drawn = True
+
             '''
             thing.draw_collision_rect(self.screen, self.offset)
             if thing.get_interactable():

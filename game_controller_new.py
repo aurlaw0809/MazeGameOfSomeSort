@@ -2,28 +2,22 @@ from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, 
 from button_class import Button
 import pygame
 
-#TODO BUTTONS
 
 class Game:
-    def __init__(self, objects, keys, player, walls, glass_walls, buttons, e_buttons, scavenger, text_boxes, npcs):
+    def __init__(self, keys, player, walls, glass_walls, buttons, e_buttons, scavenger, npcs):
         self.player = (Player(self, player[0], player[1], player[2], player[3], player[4]))
-        self.backgrounds = []
         self.walls = []
         self.glass_walls = []
         self.keys = []
         self.npcs = []
         self.everything = []
 
-        self.text_boxes = []
         self.e_buttons = []
         self.scavenger = []
 
         self.buttons = []
         self.ui = []
 
-        if objects is not None:
-            for obj in objects:
-                self.add_background_object(obj)
         if walls is not None:
             for wall in walls:
                 self.add_wall(wall)
@@ -46,20 +40,12 @@ class Game:
         if scavenger is not None:
             for scavenger in scavenger:
                 self.add_scavenger(scavenger)
-        if text_boxes is not None:
-            for text_box in text_boxes:
-                self.add_text_box(text_box)
 
 
 
 
     def set_up(self):
         pass
-
-    def add_background_object(self, obj):
-        self.backgrounds.append(GameObject(self, obj[0], obj[1], obj[2], obj[3], obj[4], obj[5], obj[6], obj[7]))
-        #controller, name, pos, size, solid, transparent, interactable, image, colour
-        self.add_into_everything(self.backgrounds[-1])
 
     def add_key(self, key):
         self.keys.append(Key(self, key[0], key[1], key[2], key[3], key[4], key[5], key[6], key[7]))
@@ -76,7 +62,7 @@ class Game:
         self.add_into_everything(self.glass_walls[-1])
 
     def add_npc(self, npc):
-        self.npcs.append(NPC(self, npc[0], npc[1], npc[2], npc[3], npc[4]))
+        self.npcs.append(NPC(self, npc[0], npc[1], npc[2], npc[3], npc[4], npc[5], npc[6]))
         self.add_into_everything(self.npcs[-1])
 
     def add_button(self, button):
@@ -90,10 +76,6 @@ class Game:
         self.scavenger.append(Button(button[0], button[1], button[2], button[3], button[4], button[5], button[6], button[7], button[8], button[9], button[10], button[11], button[12], button[13], button[14], button[15], button[16]))
         self.add_into_ui(self.scavenger[-1])
 
-    def add_text_box(self, text_box):
-        self.text_boxes.append(TextBox(self, text_box[0], text_box[1], text_box[2], text_box[3], text_box[4]))
-        self.add_into_ui(self.text_boxes[-1])
-
     def add_into_ui(self, object):
         self.ui.append(object)
 
@@ -105,8 +87,6 @@ class Game:
                     return
         self.everything.append(object)
 
-    def get_background_objects(self):
-        return self.backgrounds
 
     def get_keys(self):
         return self.keys
@@ -119,6 +99,9 @@ class Game:
 
     def get_glass_walls(self):
         return self.glass_walls
+
+    def get_npcs(self):
+        return self.npcs
 
     def get_e_buttons(self):
         return self.e_buttons
@@ -146,11 +129,15 @@ class Game:
 
     def scan_radius(self):
         possibilities = []
+
+        '''
         for thing in self.backgrounds:
             if thing.get_interactable():
                 if (((thing.get_pos()[0] + thing.get_size() / 2) - (self.player.get_pos()[0] + self.player.get_size() / 2))**2 +
                         ((thing.get_pos()[1] + thing.get_size() / 2) - (self.player.get_pos()[1] - self.player.get_size() / 2))**2 <= (thing.get_interaction_radius())**2):
                     possibilities.append(thing)
+                    
+        '''
 
         for key in self.keys:
             if (((key.get_pos()[0] + key.get_size() / 2) - (self.player.get_pos()[0] + self.player.get_size() / 2)) ** 2 +
@@ -172,6 +159,11 @@ class Game:
                 if not key.door.get_door_open() and key.get_key_found():
                     possibilities.append(key.door)
 
+        for npc in self.npcs:
+            if (((npc.get_pos()[0] + npc.get_size() / 2) - (self.player.get_pos()[0] + self.player.get_size() / 2)) ** 2 +
+                    ((npc.get_pos()[1] - npc.get_size() / 2) - (self.player.get_pos()[1] - self.player.get_size() / 2)) ** 2 <= (npc.get_interaction_radius()) ** 2):
+                possibilities.append(npc)
+
         if len(possibilities) == 0:
             return None
         else:
@@ -182,6 +174,7 @@ class Game:
         new_pos = self.player.find_next_location(key)
         if not self.check_collisions(new_pos):
             self.player.move(key)
+            self.check_left_npc_radius()
             move = True
         return move
 
@@ -189,6 +182,7 @@ class Game:
         move = False
         if not self.check_collisions(pos):
             self.player.move_to_pos(pos)
+            self.check_left_npc_radius()
             move = True
         return move
 
@@ -199,5 +193,13 @@ class Game:
             return True
         else:
             return False
+
+    def check_left_npc_radius(self):
+        if self.player.get_interacting_npc() is not None:
+            npc = self.player.get_interacting_npc()
+            if not (((npc.get_pos()[0] + npc.get_size() / 2) - (self.player.get_pos()[0] + self.player.get_size() / 2)) ** 2 +
+                    ((npc.get_pos()[1] - npc.get_size() / 2) - (self.player.get_pos()[1] - self.player.get_size() / 2)) ** 2 <= (npc.get_interaction_radius()) ** 2):
+                self.player.set_interacting_npc(None)
+                npc.stop_interaction()
 
 #
