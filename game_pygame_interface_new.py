@@ -17,8 +17,8 @@ YELLOW_FROG_KEY = ['assets/doors/yellow_frog/1.png', 'assets/doors/yellow_frog/2
 
 EXIT_DOOR = ['assets/doors/exit_door_closed.png', 'assets/doors/exit_door_open.png']
 GREEN_WALL = ['assets/walls/green_flowers/B4.png', 'assets/walls/green_flowers/T4.png', 'assets/walls/borders/white/horizontal_4.png']
-GREEN_WALL_2 = ['assets/walls/green_flowers/B4.png', 'assets/walls/green_flowers/T4.png', 'assets/walls/borders/white/vertical_4.png']
-GREEN_WALL_3 = ['assets/walls/green_flowers/B3.png', 'assets/walls/green_flowers/T3.png', 'assets/walls/borders/white/vertical_3.png']
+GREEN_WALL_2 = ['assets/walls/empty.png', 'assets/walls/empty.png', 'assets/walls/borders/white/vertical_4.png']
+GREEN_WALL_3 = ['assets/walls/empty.png', 'assets/walls/empty.png', 'assets/walls/borders/white/vertical_3.png']
 GREEN_WALL_4 = ['assets/walls/green_flowers/B1.png', 'assets/walls/green_flowers/T1.png', 'assets/walls/borders/white/horizontal_1.png']
 
 GLASS_WALL = 'assets/walls/window.png'
@@ -59,13 +59,13 @@ class GameGUI:
 
         objects = []
 
-        walls = [['wall_1', (500, 500), 16 * PIXEL_SCALER, GREEN_WALL, True],
-                 ['wall_2', (500 + 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False],
-                 ['wall_3', (500 - 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False],
-                 ['wall_4', (500, 500 - 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True],
-                 ['wall_5', (500, 500 - 32 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True],
-                 ['wall_5', (500, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_3, False],
-                 ['wall_6', (500 - 16 * PIXEL_SCALER, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_4, False]
+        walls = [['wall_1', (500, 500), 16 * PIXEL_SCALER, GREEN_WALL, True, False],
+                 ['wall_2', (500 + 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False, False],
+                 ['wall_3', (500 - 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False, False],
+                 ['wall_4', (500, 500 - 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True, True],
+                 ['wall_5', (500, 500 - 32 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True, True],
+                 ['wall_5', (500, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_3, False, True],
+                 ['wall_6', (500 - 16 * PIXEL_SCALER, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_4, False, False]
                  ]
 
         glass_walls = [['g_wall_1', (500 - 48 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GLASS_WALL],
@@ -350,6 +350,9 @@ class GameGUI:
             self.player.draw_shadow_separate(self.screen, self.offset, self.game.get_everything())
         if not player_drawn:
             self.player.draw_player_separate(self.screen, self.offset)
+
+        for thing in self.game.get_walls():
+            thing.draw_border(self.screen, self.offset)
 
 
         for thing in self.game.get_ui():

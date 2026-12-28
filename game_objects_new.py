@@ -72,8 +72,10 @@ class GameObject:
         pass
 
 class Wall(GameObject):
-    def __init__(self, controller, name, pos, size, images, thick, solid=True, transparent=False, interactable=False, image=None, colour=None):
+    def __init__(self, controller, name, pos, size, images, thick, unobstructable,solid=True, transparent=False, interactable=False, image=None, colour=None):
         GameObject.__init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour)
+
+        self.unobstructable = unobstructable
 
         if thick:
             self.wall_height = PIXEL_SCALER * 16
@@ -89,11 +91,17 @@ class Wall(GameObject):
         self.border_image = pygame.image.load(images[2]).convert_alpha()
         self.border_image = pygame.transform.scale(self.border_image, (self.size, self.size))
 
+    def get_unobstructable(self):
+        return self.unobstructable
+
     def draw(self, screen, offset):
         lower_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size- offset[1], self.size, self.size)
         upper_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size * 2 - offset[1], self.size, self.size)
         screen.blit(self.lower_image, lower_rect)
         screen.blit(self.upper_image, upper_rect)
+
+    def draw_border(self, screen, offset):
+        upper_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size * 2 - offset[1], self.size, self.size)
         screen.blit(self.border_image, upper_rect)
 
     def draw_collision_rect(self, screen, offset):
@@ -102,7 +110,7 @@ class Wall(GameObject):
 
 class GlassWall(Wall):
     def __init__(self, controller, name, pos, size, image, thick=False):
-        Wall.__init__(self, controller, name, pos, size, [image, image, image], thick, solid=True, transparent=True, interactable=False, image=None, colour=None)
+        Wall.__init__(self, controller, name, pos, size, [image, image, image], thick, solid=True, transparent=True, interactable=False, image=None, colour=None, unobstructable=False)
 
     def draw(self, screen, offset):
         surface = pygame.Surface((self.size, self.size * 2), pygame.SRCALPHA)
@@ -381,7 +389,7 @@ class Player(GameObject):
                 )
 
                 tx2 = np.divide(
-                    rect.right - origin_x, dx,
+                    rect.right - origin_x - 1, dx,
                     out=np.zeros_like(dx, dtype=float),
                     where=dx != 0
                 )
@@ -393,7 +401,7 @@ class Player(GameObject):
                 )
 
                 ty2 = np.divide(
-                    rect.bottom - origin_y, dy,
+                    rect.bottom - origin_y - 1, dy,
                     out=np.zeros_like(dy, dtype=float),
                     where=dy != 0
                 )
@@ -419,7 +427,7 @@ class Player(GameObject):
                     x_valid &
                     y_valid &
                     (entry <= exit) &
-                    (exit >= 0) &
+                    (exit > 0.000001) &
                     (entry <= 1)
             )
 

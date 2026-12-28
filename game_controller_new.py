@@ -68,7 +68,7 @@ class Game:
         self.add_into_everything((self.keys[-1]).door)
 
     def add_wall(self, wall):
-        self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3], wall[4]))
+        self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3], wall[4], wall[5]))
         self.add_into_everything(self.walls[-1])
 
     def add_glass_wall(self, glass_wall):
@@ -98,16 +98,12 @@ class Game:
         self.ui.append(object)
 
     def add_into_everything(self, object):
-        inserted = False
         if len(self.everything) > 0:
             for i in range(len(self.everything)):
-                if object.get_pos()[1] <= self.everything[i].get_pos()[1] and not inserted:
+                if object.get_pos()[1] <= self.everything[i].get_pos()[1]:
                     self.everything.insert(i, object)
-                    inserted = True
-            if not inserted:
-                self.everything.append(object)
-        else:
-            self.everything.append(object)
+                    return
+        self.everything.append(object)
 
     def get_background_objects(self):
         return self.backgrounds
