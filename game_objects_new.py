@@ -1,10 +1,8 @@
 import pygame
 import random
 import numpy as np
-from button_class import Button
-from trials.objects_old import Object
 
-#TODO THE SHADOW CLIPPING JAZZ - PROBABLY WITH TRIANGLES IF THATS EVEN POSSIBLE
+
 
 #from game_pygame_interface_new import PIXEL_SCALER, PIXEL_SCALER_UI, BUTTON_PADDING, SCREEN_SIZE
 
@@ -129,6 +127,7 @@ class Player(GameObject):
         self.speed = speed
 
         self.collision_rect = pygame.Rect(self.pos[0] + self.size / 4, self.pos[1] - self.size /2, self.size / 2, self.size / 2)
+        self.drawn_collision_rect = pygame.Rect(self.collision_rect.x, self.collision_rect.y, self.size // 2, self.size // 2)
 
         self.direction = 'S'
         self.moving = False
@@ -412,11 +411,11 @@ class Player(GameObject):
                     where=dy != 0
                 )
 
-            x_enter = np.where(dx == 0, -np.inf, np.minimum(tx1, tx2))
-            x_exit = np.where(dx == 0, np.inf, np.maximum(tx1, tx2))
+            x_enter = np.where(dx == 0, np.full_like(dx, -np.inf, dtype=float), np.minimum(tx1, tx2))
+            x_exit = np.where(dx == 0, np.full_like(dx, np.inf, dtype=float), np.maximum(tx1, tx2))
 
-            y_enter = np.where(dy == 0, -np.inf, np.minimum(ty1, ty2))
-            y_exit = np.where(dy == 0, np.inf, np.maximum(ty1, ty2))
+            y_enter = np.where(dy == 0, np.full_like(dy, -np.inf, dtype=float), np.minimum(ty1, ty2))
+            y_exit = np.where(dy == 0, np.full_like(dy, np.inf, dtype=float), np.maximum(ty1, ty2))
 
             x_valid = (dx != 0) | (
                     (origin_x >= rect.left) & (origin_x <= rect.right)
@@ -441,17 +440,29 @@ class Player(GameObject):
 
         alpha = pygame.surfarray.pixels_alpha(self.shadow_image)
 
-        visible_pixels = alpha > 0
+        if height >= 1:
 
-        total_pixels = np.count_nonzero(visible_pixels)
-        blocked_pixels = np.count_nonzero(blocked & visible_pixels)
+            if 0 < self.s_angle <= 180:
+                furthest_row = height - 1
+                # have to -1 as it's a row index
+            else:
+                furthest_row = 0
 
-        if total_pixels > 0:
-            clipped_percentage = blocked_pixels / total_pixels
+            visible_pixels = alpha[:, furthest_row] > 0
+            blocked_pixels = blocked[:, furthest_row]
+
+            total_pixels = np.count_nonzero(visible_pixels)
+            clipped_pixels = np.count_nonzero(blocked_pixels & visible_pixels)
+
+            if total_pixels > 0:
+                clipped_percentage = clipped_pixels / total_pixels
+            else:
+                clipped_percentage = 0
+
         else:
             clipped_percentage = 0
 
-        self.shadow_clipped = clipped_percentage > 0.3
+        self.shadow_clipped = clipped_percentage > 0.5
 
         alpha[blocked] = 0
         del alpha
