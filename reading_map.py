@@ -86,21 +86,37 @@ def convert_walls(p_walls, p_dimensions):
 
                     if not wall_to_right and not wall_to_left:
                         wall_type = 4
+                        if not wall_to_top:
+                            border_type = 5
+                        else:
+                            border_type = 4
                     elif wall_to_right and wall_to_left:
                         wall_type = 2
+                        if not wall_to_top:
+                            border_type = 2
+                        else:
+                            border_type = 7
                     elif wall_to_right:
                         wall_type = 1
+                        if not wall_to_top:
+                            border_type = 1
+                        else:
+                            border_type = 6
                     else:
                         wall_type = 3
+                        if not wall_to_top:
+                            border_type = 3
+                        else:
+                            border_type = 8
 
                     if wall_to_bottom:
-                        border_type = 'vertical'
+                        border_orientation = 'vertical'
                     else:
-                        border_type = 'horizontal'
+                        border_orientation = 'horizontal'
 
                     bottom_image = f'assets/walls/{wallpaper_type}/B{wall_type}.png'
                     top_image = f'assets/walls/{wallpaper_type}/T{wall_type}.png'
-                    border_image = f'assets/walls/borders/white/{border_type}_{wall_type}.png'
+                    border_image = f'assets/walls/borders/white/{border_orientation}_{border_type}.png'
 
                     walls.append([None, convert_pos((col, row)), 16 * PIXEL_SCALER, [bottom_image, top_image, border_image], thick])
 
@@ -131,12 +147,12 @@ def convert_keys(p_keys):
     scavenger = []
 
     for key in p_keys:
-        button_images = [f'assets/buttons/{key[0]}/1.png', f'assets/buttons/{key[0]}/2.png', f'assets/buttons/{key[0]}/3.png']
+        button_images = [f'assets/buttons/{key[0]}/1.png', f'assets/buttons/{key[0]}/3.png', f'assets/buttons/{key[0]}/2.png']
         length_key_images = len(os.listdir(f'assets/doors/{key[0]}')) - 2
         key_images = [f'assets/doors/{key[0]}/{i+1}.png' for i in range(length_key_images)]
         door_images = [f'assets/doors/{key[0]}/DC.png', f'assets/doors/{key[0]}/DO.png']
 
-        keys.append([key[0], convert_pos((key[1][1], key[1][0])), 11 * PIXEL_SCALER, key_images, None, convert_pos(key[2]), 17 * PIXEL_SCALER, door_images])
+        keys.append([key[0], convert_pos((key[1][1], key[1][0])), 11 * PIXEL_SCALER, key_images, None, convert_pos((key[2][1], key[2][0])), 17 * PIXEL_SCALER, door_images])
 
         button_row = len(scavenger)%2
         button_col = len(scavenger)//2
@@ -151,7 +167,8 @@ def convert_npcs(p_npcs):
     for npc in p_npcs:
         length_npc_images = len(os.listdir(f'assets/npcs/{npc[0]}')) - 1
         npc_images = [f'assets/npcs/{npc[0]}/{i+1}.png' for i in range(length_npc_images)]
-        npcs.append([npc[0], convert_pos((npc[1][1], npc[1][0])), 16 * PIXEL_SCALER, npc_images, f'assets/npcs/{npc[0]}/icon.png', npc[2]])
+        pos = convert_pos((npc[1][1], npc[1][0]))
+        npcs.append([npc[0], (pos[0], pos[1] - 4 * PIXEL_SCALER), 16 * PIXEL_SCALER, npc_images, f'assets/npcs/{npc[0]}/icon.png', npc[2]])
 
     return npcs
 

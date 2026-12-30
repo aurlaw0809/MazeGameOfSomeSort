@@ -259,11 +259,11 @@ class Player(GameObject):
 
     def s_lengthen(self, key):
         if key == 'K':
-            self.s_length -= 1
+            self.s_length -= .5
             if self.s_length <= 0:
                 self.s_length = 0
         elif key == 'L':
-            self.s_length += 1
+            self.s_length += .5
             if self.s_length >= 4:
                 self.s_length = 4
 
@@ -611,6 +611,8 @@ class NPC(GameObject):
         self.collision_rect = pygame.Rect(self.pos[0] + self.size / 4, self.pos[1] - self.size / 2, self.size / 2, self.size / 2)
 
         self.interaction_radius = 100
+        self.slower_down = 0
+        self.index = 0
         self.images = images
         self.interacting = False
         self.current_text_box = None
@@ -657,7 +659,20 @@ class NPC(GameObject):
 
 
     def draw(self, screen, offset):
+        self.slower_down += 1
+        self.slower_down %= 10
+        if self.slower_down == 0:
+            if self.index == 0:
+                self.animate = random.randint(0, 20)
+            if self.animate == 0:
+                self.index += 1
+                self.index %= len(self.images)
+                self.image = pygame.image.load(self.images[self.index]).convert_alpha()
+            self.image = pygame.transform.scale(self.image, (self.size, self.image.get_height() * self.size / self.image.get_width()))
+
         GameObject.draw(self, screen, offset)
+
+    def draw_text_box(self, screen, offset):
         if self.interacting and self.current_text_box is not None:
             self.current_text_box.draw()
 
@@ -668,7 +683,7 @@ class TextBox:
         self.text_font = pygame.font.Font('assets/fonts/pixeled.ttf', 5*PIXEL_SCALER_UI)
         self.text_colour = (98, 78, 80)
         self.screen = screen
-        self.pos = (20 + 16 * 11 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING + 16 * PIXEL_SCALER_UI)
+        self.pos = (SCREEN_SIZE[0] - 162 * PIXEL_SCALER_UI - 20, 32 * PIXEL_SCALER_UI + 20)
 
         self.text = self.text_font.render(f"{self.text}", True, self.text_colour)
 
@@ -693,7 +708,7 @@ class TextBox:
             #npc icon
 
         self.icon = pygame.transform.scale(self.icon, (self.icon.get_width() * PIXEL_SCALER_UI, self.icon.get_height() * PIXEL_SCALER_UI))
-        self.icon_rect = pygame.Rect(self.pos[0] + 130 * PIXEL_SCALER_UI, self.pos[1] - self.icon_bg.get_height(), self.icon.get_width(), self.icon.get_height())
+        self.icon_rect = pygame.Rect(self.pos[0] + 138 * PIXEL_SCALER_UI, self.pos[1] - self.icon_bg.get_height() + 3 * PIXEL_SCALER_UI, self.icon.get_width(), self.icon.get_height())
 
 
     def draw(self):

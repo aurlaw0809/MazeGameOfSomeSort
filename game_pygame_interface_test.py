@@ -61,7 +61,7 @@ class GameGUI:
                     [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key_active/1.png', 'assets/buttons/e_key_active/2.png']]
                     ]
 
-        walls, glass_walls, floors, water, keys, scavenger, npcs, player = load_map('map1.txt')
+        walls, glass_walls, floors, water, keys, scavenger, npcs, player = load_map('map2.txt')
 
         npcs = [npc + [self.screen] for npc in npcs]
         scavenger = [[self.screen] + thing for thing in scavenger]
@@ -314,6 +314,9 @@ class GameGUI:
 
         for thing in self.game.get_keys():
             thing.draw(self.screen, self.offset)
+
+        for thing in self.game.get_npcs():
+            thing.draw_text_box(self.screen, self.offset)
 
 
         for thing in self.game.get_ui():

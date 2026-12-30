@@ -1,4 +1,4 @@
-from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, NPC, Floor, Water
+from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, NPC, Floor, Water, Door
 from button_class import Button
 import pygame
 
@@ -150,6 +150,31 @@ class Game:
                     return True
         return False
 
+    def is_line_blocked(self, object):
+        player_pos = (self.player.get_pos()[0] + self.player.get_size() / 2, self.player.get_pos()[1] - self.player.get_size() / 2)
+        object_pos = object.get_collision_rect().center
+
+        for wall in self.walls:
+            wall_rect = wall.get_collision_rect()
+
+            if wall_rect.clipline(player_pos, object_pos):
+                return True
+
+        for wall in self.glass_walls:
+            glass_rect = wall.get_collision_rect()
+
+            if glass_rect.clipline(player_pos, object_pos):
+                return True
+
+        if type(object) != Door:
+            for key in self.keys:
+                door_rect = key.door.get_collision_rect()
+
+                if door_rect.clipline(player_pos, object_pos):
+                    return True
+
+        return False
+
     def scan_radius(self):
         possibilities = []
 
@@ -165,7 +190,7 @@ class Game:
         for key in self.keys:
             if (((key.get_pos()[0] + key.get_size() / 2) - (self.player.get_pos()[0] + self.player.get_size() / 2)) ** 2 +
                     ((key.get_pos()[1] - key.get_size() / 2) - (self.player.get_pos()[1] - self.player.get_size() / 2)) ** 2 <= (key.get_interaction_radius()) ** 2):
-                if not key.get_key_found():
+                if not key.get_key_found() and not self.is_line_blocked(key):
                     possibilities.append(key)
 
             front_entry = False
@@ -179,12 +204,13 @@ class Game:
                 back_entry = True
 
             if back_entry or front_entry:
-                if not key.door.get_door_open() and key.get_key_found():
+                if not key.door.get_door_open() and key.get_key_found() and not self.is_line_blocked(key.door):
                     possibilities.append(key.door)
 
         for npc in self.npcs:
             if (((npc.get_pos()[0] + npc.get_size() / 2) - (self.player.get_pos()[0] + self.player.get_size() / 2)) ** 2 +
-                    ((npc.get_pos()[1] - npc.get_size() / 2) - (self.player.get_pos()[1] - self.player.get_size() / 2)) ** 2 <= (npc.get_interaction_radius()) ** 2):
+                    ((npc.get_pos()[1] - npc.get_size() / 2) - (self.player.get_pos()[1] - self.player.get_size() / 2)) ** 2 <= (npc.get_interaction_radius()) ** 2)\
+                    and not self.is_line_blocked(npc):
                 possibilities.append(npc)
 
         if len(possibilities) == 0:
