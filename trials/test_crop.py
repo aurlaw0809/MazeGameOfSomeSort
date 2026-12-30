@@ -14,7 +14,7 @@ pygame.display.set_caption("Trialing BG")
 
 screen.fill((120, 176, 69))
 
-image = pygame.image.load('assets/starchy/S0.png')
+image = pygame.image.load('../assets/starchy/S0.png')
 image = pygame.transform.scale(image, (50, image.get_height() / image.get_width() * 50))
 
 cropped = pygame.Surface((20, 20))

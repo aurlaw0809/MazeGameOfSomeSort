@@ -11,20 +11,20 @@ PLAYER_COLOR = (173, 39, 36)
 
 SCREEN_SIZE = (1200, 600)
 
-GREEN_FROG_KEY = ['assets/doors/green_frog/1.png', 'assets/doors/green_frog/2.png', 'assets/doors/green_frog/3.png', 'assets/doors/green_frog/4.png', 'assets/doors/green_frog/5.png', 'assets/doors/green_frog/6.png']
-BLUE_FROG_KEY = ['assets/doors/blue_frog/1.png', 'assets/doors/blue_frog/2.png', 'assets/doors/blue_frog/3.png', 'assets/doors/blue_frog/4.png', 'assets/doors/blue_frog/5.png', 'assets/doors/blue_frog/6.png']
-BROWN_FROG_KEY = ['assets/doors/brown_frog/1.png', 'assets/doors/brown_frog/2.png', 'assets/doors/brown_frog/3.png', 'assets/doors/brown_frog/4.png', 'assets/doors/brown_frog/5.png', 'assets/doors/brown_frog/6.png']
-YELLOW_FROG_KEY = ['assets/doors/yellow_frog/1.png', 'assets/doors/yellow_frog/2.png', 'assets/doors/yellow_frog/3.png', 'assets/doors/yellow_frog/4.png', 'assets/doors/yellow_frog/5.png', 'assets/doors/yellow_frog/6.png']
+GREEN_FROG_KEY = ['assets/doors/frog_green/1.png', 'assets/doors/frog_green/2.png', 'assets/doors/frog_green/3.png', 'assets/doors/frog_green/4.png', 'assets/doors/frog_green/5.png', 'assets/doors/frog_green/6.png']
+BLUE_FROG_KEY = ['assets/doors/frog_blue/1.png', 'assets/doors/frog_blue/2.png', 'assets/doors/frog_blue/3.png', 'assets/doors/frog_blue/4.png', 'assets/doors/frog_blue/5.png', 'assets/doors/frog_blue/6.png']
+BROWN_FROG_KEY = ['assets/doors/frog_brown/1.png', 'assets/doors/frog_brown/2.png', 'assets/doors/frog_brown/3.png', 'assets/doors/frog_brown/4.png', 'assets/doors/frog_brown/5.png', 'assets/doors/frog_brown/6.png']
+YELLOW_FROG_KEY = ['assets/doors/frog_yellow/1.png', 'assets/doors/frog_yellow/2.png', 'assets/doors/frog_yellow/3.png', 'assets/doors/frog_yellow/4.png', 'assets/doors/frog_yellow/5.png', 'assets/doors/frog_yellow/6.png']
 
 EXIT_DOOR = ['assets/doors/exit_door_closed.png', 'assets/doors/exit_door_open.png']
-GREEN_WALL = ['assets/walls/green_flowers/B4.png', 'assets/walls/green_flowers/T4.png', 'assets/walls/borders/white/horizontal_4.png']
+GREEN_WALL = ['assets/walls/1/B4.png', 'assets/walls/1/T4.png', 'assets/walls/borders/white/horizontal_4.png']
 GREEN_WALL_2 = ['assets/walls/empty.png', 'assets/walls/empty.png', 'assets/walls/borders/white/vertical_4.png']
 GREEN_WALL_3 = ['assets/walls/empty.png', 'assets/walls/empty.png', 'assets/walls/borders/white/vertical_3.png']
-GREEN_WALL_4 = ['assets/walls/green_flowers/B1.png', 'assets/walls/green_flowers/T1.png', 'assets/walls/borders/white/horizontal_1.png']
+GREEN_WALL_4 = ['assets/walls/1/B1.png', 'assets/walls/1/T1.png', 'assets/walls/borders/white/horizontal_1.png']
 
 GLASS_WALL = 'assets/walls/window.png'
 
-FLOOR = 'assets/floors/test_floor.png'
+FLOOR = 'assets/floors/1.png'
 
 STARCHY = {
             'S': ['assets/starchy/S0.png', 'assets/starchy/S1.png', 'assets/starchy/S2.png', 'assets/starchy/S3.png',
