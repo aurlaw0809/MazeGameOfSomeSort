@@ -37,9 +37,9 @@ floors = [
 ]
 
 keys = [
-    ['frog_blue', (5, 2), (2, 6)],
+    ['frog_blue', (5, 1), (2, 6)],
     ['frog_green', (2, 4), (2, 10)],
-    ['frog_brown', (1, 11), (9, 3)],
+    ['frog_brown', (2, 11), (9, 3)],
     ['frog_yellow', (10, 1), (8, 6)]
 ]
 

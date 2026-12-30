@@ -1,10 +1,11 @@
 import ast
 import os
 
-PIXEL_SCALER = 3
-PIXEL_SCALER_UI = 3
-BUTTON_PADDING = 70
-SCREEN_SIZE = (1200, 600)
+import stored_variables
+
+SCREEN_SIZE = stored_variables.SCREEN_SIZE
+PIXEL_SCALER = stored_variables.PIXEL_SCALER
+PIXEL_SCALER_UI = stored_variables.PIXEL_SCALER_UI
 
 def load_map(filename):
     map_data = {}
@@ -152,12 +153,14 @@ def convert_keys(p_keys):
         key_images = [f'assets/doors/{key[0]}/{i+1}.png' for i in range(length_key_images)]
         door_images = [f'assets/doors/{key[0]}/DC.png', f'assets/doors/{key[0]}/DO.png']
 
-        keys.append([key[0], convert_pos((key[1][1], key[1][0])), 11 * PIXEL_SCALER, key_images, None, convert_pos((key[2][1], key[2][0])), 17 * PIXEL_SCALER, door_images])
+        pos = convert_pos((key[1][1], key[1][0]))
+
+        keys.append([key[0], (pos[0] + 2 * PIXEL_SCALER, pos[1] - 3 * PIXEL_SCALER), 11 * PIXEL_SCALER, key_images, None, convert_pos((key[2][1], key[2][0])), 17 * PIXEL_SCALER, door_images])
 
         button_row = len(scavenger)%2
         button_col = len(scavenger)//2
 
-        scavenger.append([20 + 16 * (8 + button_col) * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING - 16 * PIXEL_SCALER_UI * button_row, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, button_images])
+        scavenger.append([20 + 16 * (8 + button_col) * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI * (button_row+1), 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, button_images])
 
     return keys, scavenger
 

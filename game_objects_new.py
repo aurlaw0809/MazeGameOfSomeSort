@@ -1,15 +1,11 @@
 import pygame
 import random
 import numpy as np
+import stored_variables
 
-
-
-#from game_pygame_interface_new import PIXEL_SCALER, PIXEL_SCALER_UI, BUTTON_PADDING, SCREEN_SIZE
-
-PIXEL_SCALER = 3
-PIXEL_SCALER_UI = 3
-BUTTON_PADDING = 70
-SCREEN_SIZE = (1200, 600)
+SCREEN_SIZE = stored_variables.SCREEN_SIZE
+PIXEL_SCALER = stored_variables.PIXEL_SCALER
+PIXEL_SCALER_UI = stored_variables.PIXEL_SCALER_UI
 
 class GameObject:
     def __init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour):
@@ -20,7 +16,7 @@ class GameObject:
         self.solid = solid
         self.transparent = transparent
         self.interactable = interactable
-        self.interaction_radius = 50
+        self.interaction_radius = 10 * PIXEL_SCALER
         self.image = image
         if self.image is not None:
             self.image = pygame.image.load(self.image).convert_alpha()
@@ -252,9 +248,9 @@ class Player(GameObject):
 
     def s_rotate(self, key):
         if key == 'P':
-            self.s_angle += 1
+            self.s_angle += 4
         elif key == 'O':
-            self.s_angle -= 1
+            self.s_angle -= 4
         self.s_angle %= 360
 
     def s_lengthen(self, key):
@@ -301,13 +297,13 @@ class Player(GameObject):
         self.update_image(offset)
         screen.blit(self.image, self.image_rect)
 
+        '''
         drawn_s_end_pos_rect = (self.s_end_pos_rect.x - offset[0], self.s_end_pos_rect.y - offset[1], self.s_end_pos_rect.width, self.s_end_pos_rect.height)
-
         pygame.draw.rect(screen, 'green', drawn_s_end_pos_rect)
-
 
         self.drawn_collision_rect = pygame.Rect(self.collision_rect.x - offset[0], self.collision_rect.y - offset[1], self.size // 2, self.size // 2)
         pygame.draw.rect(screen, 'blue', self.drawn_collision_rect)
+        '''
 
 
     def draw_shadow_separate(self, screen, offset, objects):
@@ -496,7 +492,7 @@ class Key(GameObject):
         self.slower_down = 0
         self.key_found = False
         self.door = Door(controller, f'{name}_door', door_pos, door_size, door_images, colour, None)
-        self.interaction_radius = 100
+        self.interaction_radius = 15 * PIXEL_SCALER
         self.button = None
 
     def __repr__(self):
@@ -610,7 +606,7 @@ class NPC(GameObject):
 
         self.collision_rect = pygame.Rect(self.pos[0] + self.size / 4, self.pos[1] - self.size / 2, self.size / 2, self.size / 2)
 
-        self.interaction_radius = 100
+        self.interaction_radius = 25 * PIXEL_SCALER
         self.slower_down = 0
         self.index = 0
         self.images = images

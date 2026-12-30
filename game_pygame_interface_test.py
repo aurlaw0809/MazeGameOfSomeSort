@@ -10,12 +10,11 @@ BACKGROUND_COLORS = {'W': (120, 176, 69),
                      }
 PLAYER_COLOR = (173, 39, 36)
 
-SCREEN_SIZE = (1200, 600)
+import stored_variables
 
-PIXEL_SCALER = 3
-PIXEL_SCALER_UI = 3
-BUTTON_PADDING = 70
-
+SCREEN_SIZE = stored_variables.SCREEN_SIZE
+PIXEL_SCALER = stored_variables.PIXEL_SCALER
+PIXEL_SCALER_UI = stored_variables.PIXEL_SCALER_UI
 
 class GameGUI:
 
@@ -46,19 +45,19 @@ class GameGUI:
         self.offset_speed = 10
 
         #order = A, D, S, W, O, P
-        buttons = [[self.screen, 20, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/a_key/1.png', 'assets/buttons/a_key/2.png']],
-                   [self.screen, 20 + 16 * 2 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/d_key/1.png', 'assets/buttons/d_key/2.png']],
-                   [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/s_key/1.png', 'assets/buttons/s_key/2.png']],
-                   [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/w_key/1.png', 'assets/buttons/w_key/2.png']],
-                   [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/o_key/1.png', 'assets/buttons/o_key/2.png']],
-                   [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/p_key/1.png', 'assets/buttons/p_key/2.png']],
-                   [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/k_key/1.png', 'assets/buttons/k_key/2.png']],
-                   [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/l_key/1.png', 'assets/buttons/l_key/2.png']],
-                   [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/space_key/1.png', 'assets/buttons/space_key/2.png']],
+        buttons = [[self.screen, 20, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/a_key/1.png', 'assets/buttons/a_key/2.png']],
+                   [self.screen, 20 + 16 * 2 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/d_key/1.png', 'assets/buttons/d_key/2.png']],
+                   [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/s_key/1.png', 'assets/buttons/s_key/2.png']],
+                   [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/w_key/1.png', 'assets/buttons/w_key/2.png']],
+                   [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/o_key/1.png', 'assets/buttons/o_key/2.png']],
+                   [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/p_key/1.png', 'assets/buttons/p_key/2.png']],
+                   [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/k_key/1.png', 'assets/buttons/k_key/2.png']],
+                   [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/l_key/1.png', 'assets/buttons/l_key/2.png']],
+                   [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/space_key/1.png', 'assets/buttons/space_key/2.png']],
                    ]
 
-        e_buttons = [[self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key/1.png', 'assets/buttons/e_key/2.png']],
-                    [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key_active/1.png', 'assets/buttons/e_key_active/2.png']]
+        e_buttons = [[self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key/1.png', 'assets/buttons/e_key/2.png']],
+                    [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key_active/1.png', 'assets/buttons/e_key_active/2.png']]
                     ]
 
         walls, glass_walls, floors, water, keys, scavenger, npcs, player = load_map('map2.txt')
@@ -303,6 +302,7 @@ class GameGUI:
                 thing.draw_interaction_circle(self.screen, self.offset)
             '''
 
+
             thing.draw(self.screen, self.offset)
         if not shadow_drawn:
             self.player.draw_shadow_separate(self.screen, self.offset, self.game.get_everything())
@@ -312,8 +312,10 @@ class GameGUI:
         for thing in self.game.get_walls():
             thing.draw_border(self.screen, self.offset)
 
+        '''
         for thing in self.game.get_keys():
             thing.draw(self.screen, self.offset)
+            '''
 
         for thing in self.game.get_npcs():
             thing.draw_text_box(self.screen, self.offset)
