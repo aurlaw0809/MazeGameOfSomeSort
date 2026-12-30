@@ -1,13 +1,15 @@
-from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, NPC
+from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, NPC, Floor, Water
 from button_class import Button
 import pygame
 
 
 class Game:
-    def __init__(self, keys, player, walls, glass_walls, buttons, e_buttons, scavenger, npcs):
+    def __init__(self, keys, player, walls, glass_walls, floors, water, buttons, e_buttons, scavenger, npcs):
         self.player = (Player(self, player[0], player[1], player[2], player[3], player[4]))
         self.walls = []
         self.glass_walls = []
+        self.floors = []
+        self.water = []
         self.keys = []
         self.npcs = []
         self.everything = []
@@ -24,6 +26,12 @@ class Game:
         if glass_walls is not None:
             for glass_wall in glass_walls:
                 self.add_glass_wall(glass_wall)
+        if floors is not None:
+            for floor in floors:
+                self.add_floor(floor)
+        if water is not None:
+            for space in water:
+                self.add_water(space)
         if keys is not None:
             for key in keys:
                 self.add_key(key)
@@ -54,12 +62,18 @@ class Game:
         self.add_into_everything((self.keys[-1]).door)
 
     def add_wall(self, wall):
-        self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3], wall[4], wall[5]))
+        self.walls.append(Wall(self, wall[0], wall[1], wall[2], wall[3], wall[4]))
         self.add_into_everything(self.walls[-1])
 
     def add_glass_wall(self, glass_wall):
         self.glass_walls.append(GlassWall(self, glass_wall[0], glass_wall[1], glass_wall[2], glass_wall[3]))
         self.add_into_everything(self.glass_walls[-1])
+
+    def add_floor(self, floor):
+        self.floors.append(Floor(self, floor[0], floor[1], floor[2], floor[3]))
+
+    def add_water(self, space):
+        self.water.append(Water(self, space[0], space[1], space[2]))
 
     def add_npc(self, npc):
         self.npcs.append(NPC(self, npc[0], npc[1], npc[2], npc[3], npc[4], npc[5], npc[6]))
@@ -100,6 +114,12 @@ class Game:
     def get_glass_walls(self):
         return self.glass_walls
 
+    def get_floors(self):
+        return self.floors
+
+    def get_water(self):
+        return self.water
+
     def get_npcs(self):
         return self.npcs
 
@@ -121,6 +141,9 @@ class Game:
             if pygame.Rect.colliderect(new_rect, thing.get_collision_rect()):
                 if thing.get_solid():
                     return True
+        for thing in self.water:
+            if pygame.Rect.colliderect(new_rect, thing.get_collision_rect()):
+                return True
         for key in self.keys:
             if pygame.Rect.colliderect(new_rect, key.door.get_collision_rect()):
                 if key.door.get_solid():

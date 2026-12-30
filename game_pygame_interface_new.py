@@ -24,6 +24,8 @@ GREEN_WALL_4 = ['assets/walls/green_flowers/B1.png', 'assets/walls/green_flowers
 
 GLASS_WALL = 'assets/walls/window.png'
 
+FLOOR = 'assets/floors/test_floor.png'
+
 STARCHY = {
             'S': ['assets/starchy/S0.png', 'assets/starchy/S1.png', 'assets/starchy/S2.png', 'assets/starchy/S3.png',
                   'assets/starchy/S4.png', 'assets/starchy/S5.png', 'assets/starchy/S6.png'],
@@ -59,16 +61,16 @@ class GameGUI:
 
         self.starting_player_pos = (SCREEN_SIZE[0] // 2 - 50, SCREEN_SIZE[1] // 2)
 
-        walls = [['wall_1', (500, 500), 16 * PIXEL_SCALER, GREEN_WALL, True, False],
-                 ['wall_2', (500 + 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False, False],
-                 ['wall_3', (500 - 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False, False],
-                 ['wall_4', (500, 500 - 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True, True],
-                 ['wall_5', (500, 500 - 32 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True, True],
-                 ['wall_5', (500, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_3, False, True],
-                 ['wall_6', (500 - 16 * PIXEL_SCALER, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_4, False, False]
+        walls = [[None, (500, 500), 16 * PIXEL_SCALER, GREEN_WALL, True, False],
+                 [None, (500 + 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False],
+                 [None, (500 - 32 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GREEN_WALL, False],
+                 [None, (500, 500 - 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True],
+                 [None, (500, 500 - 32 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_2, True],
+                 [None, (500, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_3, False],
+                 [None, (500 - 16 * PIXEL_SCALER, 500 - 48 * PIXEL_SCALER), 16 * PIXEL_SCALER, GREEN_WALL_4, False]
                  ]
 
-        glass_walls = [['g_wall_1', (500 - 48 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GLASS_WALL],
+        glass_walls = [[None, (500 - 48 * PIXEL_SCALER, 500), 16 * PIXEL_SCALER, GLASS_WALL],
                        ]
 
         player = ['starchy', self.starting_player_pos, 16 * PIXEL_SCALER, 10, player_images]
@@ -78,6 +80,16 @@ class GameGUI:
                 ['test_key2', (0, 0), 11 * PIXEL_SCALER, BLUE_FROG_KEY, 'red', (500 - 16 * PIXEL_SCALER, 500),
                  17 * PIXEL_SCALER, EXIT_DOOR],
                 ]
+
+        floors = [[None, (500, 500 + 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, FLOOR],
+                 [None, (500 + 32 * PIXEL_SCALER, 500 + 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, FLOOR],
+                 [None, (500 - 32 * PIXEL_SCALER, 500 + 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, FLOOR],
+                 [None, (500, 500), 16 * PIXEL_SCALER, FLOOR],
+                 [None, (500, 500 - 16 * PIXEL_SCALER), 16 * PIXEL_SCALER, FLOOR],
+                 [None, (500, 500 - 32 * PIXEL_SCALER), 16 * PIXEL_SCALER, FLOOR],
+                 [None, (500 - 16 * PIXEL_SCALER, 500 - 32 * PIXEL_SCALER), 16 * PIXEL_SCALER, FLOOR]
+                 ]
+        water = [[None, (500, 500 + 16 * PIXEL_SCALER), 16 * PIXEL_SCALER]]
 
         self.bg = pygame.image.load("assets/test_bg/img.png")
         self.bg = pygame.transform.scale(self.bg, (800, 800))
@@ -116,7 +128,7 @@ class GameGUI:
                      ]
 
 
-        self.game = Game(keys, player, walls, glass_walls, buttons, e_buttons, scavenger, npcs)
+        self.game = Game(keys, player, walls, glass_walls, floors, water, buttons, e_buttons, scavenger, npcs)
         self.game.set_up()
 
         game_keys = self.game.get_keys()
@@ -332,6 +344,13 @@ class GameGUI:
     def _draw_layering_properly(self):
         player_drawn = False
         shadow_drawn = False
+
+        for thing in self.game.get_floors():
+            thing.draw(self.screen, self.offset)
+        for thing in self.game.get_water():
+            thing.draw(self.screen, self.offset)
+
+
         for thing in self.game.get_everything():
             if self.player.get_s_end_pos()[1] <= thing.get_pos()[1] and not shadow_drawn:
                 self.player.draw_shadow_separate(self.screen, self.offset, self.game.get_everything())

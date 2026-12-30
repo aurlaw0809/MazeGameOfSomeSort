@@ -71,11 +71,19 @@ class GameObject:
     def interact(self):
         pass
 
-class Wall(GameObject):
-    def __init__(self, controller, name, pos, size, images, thick, unobstructable,solid=True, transparent=False, interactable=False, image=None, colour=None):
+class Floor(GameObject):
+    def __init__(self, controller, name, pos, size, image, solid=False, transparent=True, interactable=False, colour=None):
         GameObject.__init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour)
 
-        self.unobstructable = unobstructable
+class Water(GameObject):
+    def __init__(self, controller, name, pos, size, image='assets/floors/water.png', solid=True, transparent=True, interactable=False, colour=None):
+        GameObject.__init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour)
+        self.image.set_alpha(128)
+
+
+class Wall(GameObject):
+    def __init__(self, controller, name, pos, size, images, thick,solid=True, transparent=False, interactable=False, image=None, colour=None):
+        GameObject.__init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour)
 
         if thick:
             self.wall_height = PIXEL_SCALER * 16
@@ -91,9 +99,6 @@ class Wall(GameObject):
         self.border_image = pygame.image.load(images[2]).convert_alpha()
         self.border_image = pygame.transform.scale(self.border_image, (self.size, self.size))
 
-    def get_unobstructable(self):
-        return self.unobstructable
-
     def draw(self, screen, offset):
         lower_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size- offset[1], self.size, self.size)
         upper_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size * 2 - offset[1], self.size, self.size)
@@ -106,7 +111,7 @@ class Wall(GameObject):
 
 class GlassWall(Wall):
     def __init__(self, controller, name, pos, size, image, thick=False):
-        Wall.__init__(self, controller, name, pos, size, [image, image, image], thick, solid=True, transparent=True, interactable=False, image=None, colour=None, unobstructable=False)
+        Wall.__init__(self, controller, name, pos, size, [image, image, image], thick, solid=True, transparent=True, interactable=False, image=None, colour=None)
 
     def draw(self, screen, offset):
         surface = pygame.Surface((self.size, self.size * 2), pygame.SRCALPHA)
@@ -687,7 +692,7 @@ class TextBox:
             self.icon = pygame.image.load(icon).convert_alpha()
             #npc icon
 
-        self.icon = pygame.transform.scale(self.icon, (self.icon.get_width(), self.icon.get_height()))
+        self.icon = pygame.transform.scale(self.icon, (self.icon.get_width() * PIXEL_SCALER_UI, self.icon.get_height() * PIXEL_SCALER_UI))
         self.icon_rect = pygame.Rect(self.pos[0] + 130 * PIXEL_SCALER_UI, self.pos[1] - self.icon_bg.get_height(), self.icon.get_width(), self.icon.get_height())
 
 
