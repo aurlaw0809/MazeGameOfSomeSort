@@ -1,6 +1,7 @@
 import pygame
 from game_controller_new import Game
 from game_objects_new import NPC
+from reading_map import load_map
 
 BACKGROUND_COLORS = {'W': (120, 176, 69),
                      'S': (204, 111, 61),
@@ -100,9 +101,6 @@ class GameGUI:
         self.offset = (0, 0)
         self.offset_speed = 10
 
-        '''
-        text_boxes = [[self.screen, 'test_text_box', (20 + 16 * 11 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - BUTTON_PADDING + 16 * PIXEL_SCALER_UI), 'test text', None]]
-        '''
         npcs = [['starchy_NPC_test', (1200, 1200), 16 * PIXEL_SCALER, [STARCHY['S'][1]], 'assets/text_box_interactions/test_icon.png', [[1, 'hello'], [None, 'goodbye']], self.screen]]
         #order = A, D, S, W, O, P
         buttons = [[self.screen, 20, SCREEN_SIZE[1] - BUTTON_PADDING, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/a_key/1.png', 'assets/buttons/a_key/2.png']],
