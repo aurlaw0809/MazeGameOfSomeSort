@@ -27,7 +27,7 @@ npcs = [
                              ['bee', {'speaker': 1,
                                         'text': 'heyooo',
                                         'choices': [],
-                                        'object': None},
+                                        'object': 'frog_green'},
                                         ],
                             ]
     ]]

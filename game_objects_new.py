@@ -619,7 +619,6 @@ class NPC(GameObject):
         self.interacting = False
         self.current_text_box = None
         self.text = text
-        print(self.text)
         self.text_boxes = {}
         self.icon = icon
         self.text_font = pygame.font.Font('assets/fonts/pressstart2p.ttf', 20)
@@ -641,8 +640,6 @@ class NPC(GameObject):
                 if text[1]['speaker'] == 1:
                     text[1]['speaker'] = self.icon
                 self.text_boxes[text[0]] = TextBox(self.controller, screen, text[0], text[1]['text'], text[1]['speaker'], text[1]['object'], text[1]['choices'])
-
-            print(self.text_boxes)
             #controller, screen, name, text, icon, object
 
 
@@ -740,6 +737,9 @@ class TextBox:
             self.choices_buttons.append([button, text_rect, text, choice[1]])
 
             number_of_buttons += 1
+
+    def get_object(self):
+        return self.object
 
     def get_choices(self):
         return self.choices

@@ -117,8 +117,18 @@ class GameGUI:
     def _handle_input(self):
         for event in pygame.event.get():
 
+            choices = []
+            number_of_choices = 0
+
             if self.player.get_interacting_npc() is not None:
-                choices = self.player.get_interacting_npc().get_current_text_box().get_choices_buttons()
+                if self.player.get_interacting_npc().get_current_text_box() is not None:
+                    choices = self.player.get_interacting_npc().get_current_text_box().get_choices_buttons()
+                    number_of_choices = len(choices)
+
+                    if self.player.get_interacting_npc().get_current_text_box().get_object() is not None:
+                        for thing in self.game.get_keys():
+                            if thing.get_name() == self.player.get_interacting_npc().get_current_text_box().get_object():
+                                thing.interact()
 
             if event.type == pygame.QUIT or event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 self.running = False
@@ -171,6 +181,13 @@ class GameGUI:
                         if isinstance(object, NPC):
                             self.player.set_interacting_npc(object)
 
+                if event.unicode.isdigit():
+                    number = int(event.unicode)
+                    if 0 < number <= number_of_choices and number_of_choices != 0:
+                        self.player.get_interacting_npc().choose_button(choices[number-1][3])
+
+
+
             if event.type == pygame.KEYUP and self.running:
 
                 if event.key == pygame.K_o or event.key == pygame.K_p:
@@ -194,6 +211,14 @@ class GameGUI:
                     self.current_e_button.make_active()
                 else:
                     self.current_e_button.make_inactive()
+
+                if number_of_choices > 0:
+                    for thing in choices:
+                        button = thing[0]
+                        if button.check_collision(event.pos):
+                            button.make_active()
+                        else:
+                            button.make_inactive()
 
             if event.type == pygame.MOUSEBUTTONDOWN and self.running:
 
@@ -245,6 +270,12 @@ class GameGUI:
                             self.player.set_interacting_npc(object)
                 else:
                     self.current_e_button.make_inactive()
+
+                if number_of_choices > 0:
+                    for thing in choices:
+                        if thing[0].is_active():
+                            self.player.get_interacting_npc().choose_button(thing[3])
+
 
             if event.type == pygame.MOUSEBUTTONUP and self.running:
 
