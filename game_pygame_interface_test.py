@@ -2,70 +2,113 @@ import pygame
 from game_controller_new import Game
 from game_objects_new import NPC
 from reading_map import load_map
-
-BACKGROUND_COLORS = {'W': (120, 176, 69),
-                     'S': (204, 111, 61),
-                     'E': (224, 176, 92),
-                     'F': (219, 227, 127)
-                     }
-PLAYER_COLOR = (173, 39, 36)
-
 import stored_variables
 
 SCREEN_SIZE = stored_variables.SCREEN_SIZE
 PIXEL_SCALER = stored_variables.PIXEL_SCALER
 PIXEL_SCALER_UI = stored_variables.PIXEL_SCALER_UI
+GAME_TITLE = stored_variables.GAME_TITLE
 
 class GameGUI:
 
     def __init__(self):
 
         pygame.init()
-        pygame.display.set_caption('Maze testing')
+        pygame.display.set_caption(GAME_TITLE)
 
         #set clock so that FPS can be limited
         self.clock = pygame.time.Clock()
+        self.screen = pygame.display.set_mode(SCREEN_SIZE)
+        self.running = True
+        self.game_state = 'start'
 
+        '''
+        game states include
+        
+        start - entry page
+        
+        level select - selecting a level
+        
+        playing - playing a level
+        paused - paused a level
+        finished - finished a level
+        
+        add some more pages later
+        '''
+
+        self.moving_by_click = False
+        self.moving_by_key = False
+        self.rotating_by_click = False
+        self.rotating_by_key = False
+        self.offset = (0, 0)
+        self.offset_speed = 10
+        self.game = None
+        self.current_e_button = None
+        self.player = None
+        self.starting_player_pos = (SCREEN_SIZE[0] // 2 - 50, SCREEN_SIZE[1] // 2)
+        self.bg_colour = (0, 0, 0)
+        self.bg_image = None
+        self.bg_image_pos = None
+        self.bg_image_dimensions = None
+
+        self.game_state = 'playing'
+        self.set_up_game('map2.txt')
+
+    def set_up_game(self, map_name):
         self.moving_by_click = False
         self.moving_by_key = False
 
         self.rotating_by_click = False
         self.rotating_by_key = False
 
-
-        self.starting_player_pos = (SCREEN_SIZE[0] // 2 - 50, SCREEN_SIZE[1] // 2)
-
-        self.bg = pygame.image.load("assets/test_bg/img.png")
-        self.bg = pygame.transform.scale(self.bg, (800, 800))
-        self.bg_rect = pygame.Rect(-100, -100, self.bg.get_width(), self.bg.get_height())
-
-        self.screen = pygame.display.set_mode(SCREEN_SIZE)
-        self.running = True
         self.offset = (0, 0)
         self.offset_speed = 10
 
-        #order = A, D, S, W, O, P
-        buttons = [[self.screen, 20, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/a_key/1.png', 'assets/buttons/a_key/2.png']],
-                   [self.screen, 20 + 16 * 2 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/d_key/1.png', 'assets/buttons/d_key/2.png']],
-                   [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/s_key/1.png', 'assets/buttons/s_key/2.png']],
-                   [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/w_key/1.png', 'assets/buttons/w_key/2.png']],
-                   [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/o_key/1.png', 'assets/buttons/o_key/2.png']],
-                   [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/p_key/1.png', 'assets/buttons/p_key/2.png']],
-                   [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/k_key/1.png', 'assets/buttons/k_key/2.png']],
-                   [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/l_key/1.png', 'assets/buttons/l_key/2.png']],
-                   [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/space_key/1.png', 'assets/buttons/space_key/2.png']],
-                   ]
+        # order = A, D, S, W, O, P
+        buttons = [
+            [self.screen, 20, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0,
+             None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/a_key/1.png', 'assets/buttons/a_key/2.png']],
+            [self.screen, 20 + 16 * 2 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/d_key/1.png', 'assets/buttons/d_key/2.png']],
+            [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/s_key/1.png', 'assets/buttons/s_key/2.png']],
+            [self.screen, 20 + 16 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/w_key/1.png', 'assets/buttons/w_key/2.png']],
+            [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/o_key/1.png', 'assets/buttons/o_key/2.png']],
+            [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/p_key/1.png', 'assets/buttons/p_key/2.png']],
+            [self.screen, 20 + 16 * 4 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/k_key/1.png', 'assets/buttons/k_key/2.png']],
+            [self.screen, 20 + 16 * 5 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/l_key/1.png', 'assets/buttons/l_key/2.png']],
+            [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 32 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/space_key/1.png', 'assets/buttons/space_key/2.png']],
+            ]
 
-        e_buttons = [[self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key/1.png', 'assets/buttons/e_key/2.png']],
-                    [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key_active/1.png', 'assets/buttons/e_key_active/2.png']]
-                    ]
+        e_buttons = [[self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI,
+                      16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P',
+                      False, None, ['assets/buttons/e_key/1.png', 'assets/buttons/e_key/2.png']],
+                     [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI,
+                      16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P',
+                      False, None, ['assets/buttons/e_key_active/1.png', 'assets/buttons/e_key_active/2.png']]
+                     ]
 
-        walls, glass_walls, floors, water, keys, scavenger, npcs, player = load_map('map3.txt')
+        walls, glass_walls, floors, water, keys, scavenger, npcs, player, end_block, self.bg_colour, self.bg_image, self.bg_image_pos, self.bg_image_dimensions = load_map(map_name)
 
         npcs = [npc + [self.screen] for npc in npcs]
         scavenger = [[self.screen] + thing for thing in scavenger]
 
-        self.game = Game(keys, player, walls, glass_walls, floors, water, buttons, e_buttons, scavenger, npcs)
+        self.game = Game(keys, player, walls, glass_walls, floors, water, buttons, e_buttons, scavenger, npcs, end_block)
         self.game.set_up()
 
         game_keys = self.game.get_keys()
@@ -73,23 +116,30 @@ class GameGUI:
         for i in range(len(game_keys)):
             game_keys[i].add_button(scavenger_buttons[i])
 
-
         self.current_e_button = self.game.get_e_buttons()[0]
 
         self.player = self.game.player
 
-        # self, screen, x, y,width, height, spacing,inactive_color, active_colour,text, text_color, text_font, text_x, text_y,button_type, toggled, user_text, images
+        if self.bg_image is not None:
+            self.bg_image = pygame.image.load(self.bg_image)
+            self.bg_image = pygame.transform.scale(self.bg_image, self.bg_image_dimensions)
+
 
     def main_loop(self):
         while self.running:
-            self._update_offset()
-            self._handle_input()
-            self._process_game_logic()
-            self._draw()
-            self.clock.tick(60)# cap to 60 FPS
+            if self.game_state == 'playing':
+                self._update_game_offset()
+                self._handle_game_input()
+                self._process_game_logic()
+                self._draw_game()
+                if self.game.check_end():
+                    self.game_state = 'finished'
+
+            self.clock.tick(60)
+            # cap to 60 FPS
         pygame.quit()
 
-    def _update_offset(self):
+    def _update_game_offset(self):
         aim_offset = (self.player.get_pos()[0] - self.starting_player_pos[0], self.player.get_pos()[1] - self.starting_player_pos[1])
 
         x_change = self.offset[0] - aim_offset[0]
@@ -114,7 +164,7 @@ class GameGUI:
 
         self.offset = (self.offset[0] + x_change, self.offset[1] + y_change)
 
-    def _handle_input(self):
+    def _handle_game_input(self):
         for event in pygame.event.get():
 
             choices = []
@@ -176,14 +226,14 @@ class GameGUI:
                     if possibilities is None:
                         pass
                     else:
-                        object = possibilities[0]
-                        object.interact()
-                        if isinstance(object, NPC):
-                            self.player.set_interacting_npc(object)
+                        thing = possibilities[0]
+                        thing.interact()
+                        if isinstance(thing, NPC):
+                            self.player.set_interacting_npc(thing)
 
                 if event.unicode.isdigit():
                     number = int(event.unicode)
-                    if 0 < number <= number_of_choices and number_of_choices != 0:
+                    if 0 < number <= number_of_choices != 0:
                         self.player.get_interacting_npc().choose_button(choices[number-1][3])
 
 
@@ -198,6 +248,11 @@ class GameGUI:
                 if event.key == pygame.K_w or event.key == pygame.K_s or event.key == pygame.K_a or event.key == pygame.K_d:
                     self.player.set_moving(False)
                     self.moving_by_key = False
+
+                if event.unicode.isdigit():
+                    number = int(event.unicode)
+                    if 0 < number <= number_of_choices != 0:
+                        choices[number-1][0].make_inactive()
 
             if event.type == pygame.MOUSEMOTION and self.running:
 
@@ -264,10 +319,10 @@ class GameGUI:
                     if possibilities is None:
                         pass
                     else:
-                        object = possibilities[0]
-                        object.interact()
-                        if isinstance(object, NPC):
-                            self.player.set_interacting_npc(object)
+                        thing = possibilities[0]
+                        thing.interact()
+                        if isinstance(thing, NPC):
+                            self.player.set_interacting_npc(thing)
                 else:
                     self.current_e_button.make_inactive()
 
@@ -302,9 +357,10 @@ class GameGUI:
         else:
             self.current_e_button = self.game.get_e_buttons()[0]
 
-    def _draw(self):
-        self.screen.fill((120, 176, 69))
-        self.screen.blit(self.bg, pygame.Rect(-100 - self.offset[0], -100 - self.offset[1], self.bg.get_width(), self.bg.get_height()))
+    def _draw_game(self):
+        self.screen.fill(self.bg_colour)
+        if self.bg_image is not None:
+            self.screen.blit(self.bg_image, (self.bg_image_pos[0] - self.offset[0], self.bg_image_pos[1] - self.offset[1]))
         self._draw_layering_properly()
         pygame.display.flip()
 

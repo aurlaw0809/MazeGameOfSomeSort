@@ -33,6 +33,12 @@ def convert_format(p_map_data):
     p_keys = p_map_data['keys']
     p_water = p_map_data['water']
     p_npcs = p_map_data['npcs']
+    p_end_block = p_map_data['end']
+
+    bg_colour = p_map_data['bg_colour']
+    bg_image = p_map_data['bg_image']
+    bg_image_pos = p_map_data['bg_image_pos']
+    bg_image_dimensions = p_map_data['bg_image_dimensions']
 
     walls, glass_walls = convert_walls(p_walls, p_dimensions)
     floors = convert_floors(p_floors, p_dimensions)
@@ -40,8 +46,9 @@ def convert_format(p_map_data):
     keys, scavenger = convert_keys(p_keys)
     npcs = convert_npcs(p_npcs)
     player = convert_player(p_player, p_start)
+    end_block = [None, convert_pos(p_end_block), 16 * PIXEL_SCALER]
 
-    return walls, glass_walls, floors, water, keys, scavenger, npcs, player
+    return walls, glass_walls, floors, water, keys, scavenger, npcs, player, end_block, bg_colour, bg_image, bg_image_pos, bg_image_dimensions
 
 def convert_walls(p_walls, p_dimensions):
     cols, rows = p_dimensions[0], p_dimensions[1]

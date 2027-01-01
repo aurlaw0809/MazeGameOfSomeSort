@@ -1,5 +1,10 @@
 dimensions = (1, 1)
 start = (1, 1)
+end = (500, 500)
+bg_colour = (120, 176, 69)
+bg_image = "assets/test_bg/img.png"
+bg_image_pos = (0, 0)
+bg_image_dimensions = (400, 600)
 player = 'starchy'
 
 walls = [['']]
@@ -21,12 +26,12 @@ npcs = [
                                         ],
                              ['zebra', {'speaker': 1,
                                         'text': 'yo',
-                                        'choices': [],
-                                        'object': None},
+                                        'choices': [['end', None]],
+                                        'object': None},['end', None]
                                         ],
                              ['bee', {'speaker': 1,
                                         'text': 'heyooo',
-                                        'choices': [],
+                                        'choices': [['end', None]],
                                         'object': 'frog_green'},
                                         ],
                             ]

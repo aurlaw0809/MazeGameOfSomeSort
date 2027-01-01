@@ -77,6 +77,10 @@ class Water(GameObject):
         GameObject.__init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour)
         self.image.set_alpha(128)
 
+class EndBlock(GameObject):
+    def __init__(self, controller, name, pos, size, image='assets/walls/empty.png', solid=False, transparent=True, interactable=False, colour=None):
+        GameObject.__init__(self, controller, name, pos, size, solid, transparent, interactable, image, colour)
+
 
 class Wall(GameObject):
     def __init__(self, controller, name, pos, size, images, thick,solid=True, transparent=False, interactable=False, image=None, colour=None):

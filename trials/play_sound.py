@@ -5,7 +5,7 @@ pygame.init()
 pygame.mixer.init()
 
 # Load the music file (supports .mp3, .wav, and .ogg)
-sound = pygame.mixer.Sound("assets/sound_effects/keyboard3.wav")
+sound = pygame.mixer.Sound("../assets/sound_effects/keyboard3.wav")
 
 sound.set_volume(0.5)
 

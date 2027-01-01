@@ -1,5 +1,10 @@
 dimensions = (12, 14)
 start = (1, 1)
+end = (10, 9)
+bg_colour = (120, 176, 69)
+bg_image = None
+bg_image_pos = None
+bg_image_dimensions = None
 player = 'starchy'
 
 walls = [
@@ -53,7 +58,42 @@ water = [
 ]
 
 npcs = [
-    ['jarnathen', (9, 11), [[1, 'sup'], [0, 'yo!']]],
-    ['lincan', (1, 11), [[1, 'sup!'], [0, 'yo!']]],
-    ['kenneth', (2, 1), [[1, 'hi']]],
-    ]
+    ['jarnathen', (9, 11), [
+        ['start', {
+            'speaker': 1,
+            'text': 'sup',
+            'choices': [['Continue', 'line_2']],
+            'object': None
+        }],
+        ['line_2', {
+            'speaker': 0,
+            'text': 'yo!',
+            'choices': [['end', None]],
+            'object': None
+        }]
+    ]],
+
+    ['lincan', (1, 11), [
+        ['start', {
+            'speaker': 1,
+            'text': 'sup!',
+            'choices': [['Continue', 'line_2']],
+            'object': None
+        }],
+        ['line_2', {
+            'speaker': 0,
+            'text': 'yo!',
+            'choices': [['end', None]],
+            'object': None
+        }]
+    ]],
+
+    ['kenneth', (2, 1), [
+        ['start', {
+            'speaker': 1,
+            'text': 'hi',
+            'choices': [['end', None]],
+            'object': None
+        }]
+    ]]
+]

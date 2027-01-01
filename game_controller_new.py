@@ -1,10 +1,10 @@
-from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, NPC, Floor, Water, Door
+from game_objects_new import GameObject, Player, Key, Wall, GlassWall, TextBox, NPC, Floor, Water, Door, EndBlock
 from button_class import Button
 import pygame
 
 
 class Game:
-    def __init__(self, keys, player, walls, glass_walls, floors, water, buttons, e_buttons, scavenger, npcs):
+    def __init__(self, keys, player, walls, glass_walls, floors, water, buttons, e_buttons, scavenger, npcs, end_block):
         self.player = (Player(self, player[0], player[1], player[2], player[3], player[4]))
         self.walls = []
         self.glass_walls = []
@@ -12,6 +12,7 @@ class Game:
         self.water = []
         self.keys = []
         self.npcs = []
+
         self.everything = []
 
         self.e_buttons = []
@@ -49,6 +50,8 @@ class Game:
             for scavenger in scavenger:
                 self.add_scavenger(scavenger)
 
+        self.add_end_block(end_block)
+
 
 
 
@@ -78,6 +81,9 @@ class Game:
     def add_npc(self, npc):
         self.npcs.append(NPC(self, npc[0], npc[1], npc[2], npc[3], npc[4], npc[5], npc[6]))
         self.add_into_everything(self.npcs[-1])
+
+    def add_end_block(self, block):
+        self.end_block = EndBlock(self, block[0], block[1], block[2])
 
     def add_button(self, button):
         self.buttons.append(Button(button[0], button[1], button[2], button[3], button[4], button[5], button[6], button[7], button[8], button[9], button[10], button[11], button[12], button[13], button[14], button[15], button[16]))
@@ -149,6 +155,12 @@ class Game:
                 if key.door.get_solid():
                     return True
         return False
+
+    def check_end(self):
+        if pygame.Rect.colliderect(self.player.get_collision_rect(), self.end_block.get_collision_rect()):
+            return True
+        else:
+            return False
 
     def is_line_blocked(self, object):
         player_pos = (self.player.get_pos()[0] + self.player.get_size() / 2, self.player.get_pos()[1] - self.player.get_size() / 2)

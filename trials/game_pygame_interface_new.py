@@ -92,7 +92,7 @@ class GameGUI:
                  ]
         water = [[None, (500, 500 + 16 * PIXEL_SCALER), 16 * PIXEL_SCALER]]
 
-        self.bg = pygame.image.load("assets/test_bg/img.png")
+        self.bg = pygame.image.load("../assets/test_bg/img.png")
         self.bg = pygame.transform.scale(self.bg, (800, 800))
         self.bg_rect = pygame.Rect(-100, -100, self.bg.get_width(), self.bg.get_height())
 
