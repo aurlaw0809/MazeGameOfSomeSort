@@ -50,37 +50,37 @@ def convert_walls(p_walls, p_dimensions):
 
     for col in range(cols):
         for row in range(rows):
-            if p_walls[col][row] != '':
-                if p_walls[col][row] == 'G':
-                    image = 'assets/walls/window.png'
+            if p_walls[row][col] != '':
+                if p_walls[row][col] == 'G':
+                    image = 'assets/walls/big_window.png'
                     glass_walls.append([None, convert_pos((col, row)), 16 * PIXEL_SCALER, image])
 
                 else:
-                    wallpaper_type = (p_walls[col][row])[1]
+                    wallpaper_type = (p_walls[row][col])[1]
 
                     wall_to_left = False
                     wall_to_right = False
                     wall_to_top = False
                     wall_to_bottom = False
 
-                    if col != 0:
-                        if p_walls[col-1][row] != '':
-                            if (p_walls[col-1][row])[0] == 'W':
+                    if row != 0:
+                        if p_walls[row-1][col] != '':
+                            if (p_walls[row-1][col])[0] == 'W':
                                 wall_to_top = True
 
-                    if col != cols-1:
-                        if p_walls[col+1][row] != '':
-                            if (p_walls[col+1][row])[0] == 'W':
+                    if row != rows-1:
+                        if p_walls[row+1][col] != '':
+                            if (p_walls[row+1][col])[0] == 'W':
                                 wall_to_bottom = True
 
-                    if row != 0:
-                        if p_walls[col][row-1] != '':
-                            if (p_walls[col][row-1])[0] == 'W':
+                    if col != 0:
+                        if p_walls[row][col-1] != '':
+                            if (p_walls[row][col-1])[0] == 'W':
                                 wall_to_left = True
 
-                    if row != rows-1:
-                        if p_walls[col][row+1] != '':
-                            if (p_walls[col][row+1])[0] == 'W':
+                    if col != cols-1:
+                        if p_walls[row][col+1] != '':
+                            if (p_walls[row][col+1])[0] == 'W':
                                 wall_to_right = True
 
                     thick = wall_to_top
@@ -129,8 +129,8 @@ def convert_floors(p_floors, p_dimensions):
 
     for row in range(rows):
         for col in range(cols):
-            if p_floors[col][row] != '':
-                floor_type = (p_floors[col][row])[1]
+            if p_floors[row][col] != '':
+                floor_type = (p_floors[row][col])[1]
                 floors.append([None, convert_pos((col, row)), 16 * PIXEL_SCALER, f'assets/floors/{floor_type}.png'])
 
     return floors
@@ -139,7 +139,7 @@ def convert_water(p_water, p_dimensions):
     water = []
 
     for thing in p_water:
-        water.append([None, convert_pos((thing[1], thing[0])), 16 * PIXEL_SCALER])
+        water.append([None, convert_pos(thing), 16 * PIXEL_SCALER])
 
     return water
 
@@ -153,9 +153,14 @@ def convert_keys(p_keys):
         key_images = [f'assets/doors/{key[0]}/{i+1}.png' for i in range(length_key_images)]
         door_images = [f'assets/doors/{key[0]}/DC.png', f'assets/doors/{key[0]}/DO.png']
 
-        pos = convert_pos((key[1][1], key[1][0]))
+        if key[1] is not None:
+            pos = convert_pos((key[1][0] + 2 / 16, key[1][1] - 3 / 16))
+            on_map = True
+        else:
+            pos = convert_pos((0, 0))
+            on_map = False
 
-        keys.append([key[0], (pos[0] + 2 * PIXEL_SCALER, pos[1] - 3 * PIXEL_SCALER), 11 * PIXEL_SCALER, key_images, None, convert_pos((key[2][1], key[2][0])), 17 * PIXEL_SCALER, door_images])
+        keys.append([key[0], pos, 11 * PIXEL_SCALER, key_images, None, convert_pos(key[2]), 17 * PIXEL_SCALER, door_images, on_map])
 
         button_row = len(scavenger)%2
         button_col = len(scavenger)//2
@@ -170,8 +175,8 @@ def convert_npcs(p_npcs):
     for npc in p_npcs:
         length_npc_images = len(os.listdir(f'assets/npcs/{npc[0]}')) - 1
         npc_images = [f'assets/npcs/{npc[0]}/{i+1}.png' for i in range(length_npc_images)]
-        pos = convert_pos((npc[1][1], npc[1][0]))
-        npcs.append([npc[0], (pos[0], pos[1] - 4 * PIXEL_SCALER), 16 * PIXEL_SCALER, npc_images, f'assets/npcs/{npc[0]}/icon.png', npc[2]])
+        pos = convert_pos((npc[1][0], npc[1][1] - 4 / 16))
+        npcs.append([npc[0], pos, 16 * PIXEL_SCALER, npc_images, f'assets/npcs/{npc[0]}/icon.png', npc[2]])
 
     return npcs
 
@@ -189,8 +194,8 @@ def convert_player(p_player, p_start):
     return player
 
 def convert_pos(pos):
-    x_pos = pos[1] * 16 * PIXEL_SCALER
-    y_pos = pos[0] * 16 * PIXEL_SCALER
+    x_pos = pos[0] * 16 * PIXEL_SCALER
+    y_pos = pos[1] * 16 * PIXEL_SCALER
 
     return (x_pos, y_pos)
 

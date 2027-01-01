@@ -1,0 +1,33 @@
+dimensions = (1, 1)
+start = (1, 1)
+player = 'starchy'
+
+walls = [['']]
+
+floors = [['']]
+
+keys = [
+    ['frog_blue', (5, 1), (2, 6)],
+    ['frog_green', None, (3, 4)]
+]
+
+water = []
+
+npcs = [
+    ['jarnathen', (9, 11), [['start', {'speaker': 1,
+                                        'text': 'wassup',
+                                        'choices': [['sup', 'zebra'], ['howdy', 'bee']],
+                                        'object': None},
+                                        ],
+                             ['zebra', {'speaker': 1,
+                                        'text': 'yo',
+                                        'choices': [],
+                                        'object': None},
+                                        ],
+                             ['bee', {'speaker': 1,
+                                        'text': 'heyooo',
+                                        'choices': [],
+                                        'object': None},
+                                        ],
+                            ]
+    ]]

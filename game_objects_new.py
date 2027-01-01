@@ -2,6 +2,7 @@ import pygame
 import random
 import numpy as np
 import stored_variables
+from button_class import Button
 
 SCREEN_SIZE = stored_variables.SCREEN_SIZE
 PIXEL_SCALER = stored_variables.PIXEL_SCALER
@@ -108,14 +109,15 @@ class Wall(GameObject):
 class GlassWall(Wall):
     def __init__(self, controller, name, pos, size, image, thick=False):
         Wall.__init__(self, controller, name, pos, size, [image, image, image], thick, solid=True, transparent=True, interactable=False, image=None, colour=None)
+        self.lower_image = pygame.image.load(self.images[0]).convert_alpha()
+        self.lower_image = pygame.transform.scale(self.lower_image, (self.size, self.size * 2))
 
     def draw(self, screen, offset):
         surface = pygame.Surface((self.size, self.size * 2), pygame.SRCALPHA)
         surface.fill((207, 255, 249, 100))
         screen.blit(surface, (self.pos[0] - offset[0], self.pos[1] - self.size * 2 - offset[1]))
-
-        Wall.draw(self, screen, offset)
-
+        lower_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.size * 2 - offset[1], self.size, self.size * 2)
+        screen.blit(self.lower_image, lower_rect)
 
 
 #--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -483,9 +485,10 @@ class Player(GameObject):
 
 
 class Key(GameObject):
-    def __init__(self, controller, name, pos, size, key_images, colour, door_pos, door_size, door_images):
+    def __init__(self, controller, name, pos, size, key_images, colour, door_pos, door_size, door_images, on_map):
         GameObject.__init__(self, controller, name, pos, size, False, True, True, None, colour)
         self.image = pygame.image.load(key_images[0]).convert_alpha()
+        self.on_map = on_map
         self.key_images = key_images
         self.animate = 0
         self.index = 0
@@ -502,6 +505,8 @@ class Key(GameObject):
         return self.key_found
     def get_colour(self):
         return self.colour
+    def get_on_map(self):
+        return self.on_map
 
     def add_button(self, button):
         self.button = button
@@ -512,21 +517,22 @@ class Key(GameObject):
         self.button.make_active()
 
     def draw(self, screen, offset):
-        self.slower_down += 1
-        self.slower_down %= 10
-        if self.slower_down == 0:
-            if self.index == 0:
-                self.animate = random.randint(0, 10)
-            if self.animate == 0:
-                self.index += 1
-                self.index %= len(self.key_images)
-                self.image = pygame.image.load(self.key_images[self.index]).convert_alpha()
-        if not self.key_found:
-            ratio = self.size / self.image.get_width()
-            self.image = pygame.transform.scale(self.image, (self.size, self.image.get_height() * ratio))
-            self.image_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.image.get_height() - offset[1], self.image.get_width(), self.image.get_height())
+        if self.on_map:
+            self.slower_down += 1
+            self.slower_down %= 10
+            if self.slower_down == 0:
+                if self.index == 0:
+                    self.animate = random.randint(0, 10)
+                if self.animate == 0:
+                    self.index += 1
+                    self.index %= len(self.key_images)
+                    self.image = pygame.image.load(self.key_images[self.index]).convert_alpha()
+            if not self.key_found:
+                ratio = self.size / self.image.get_width()
+                self.image = pygame.transform.scale(self.image, (self.size, self.image.get_height() * ratio))
+                self.image_rect = pygame.Rect(self.pos[0] - offset[0], self.pos[1] - self.image.get_height() - offset[1], self.image.get_width(), self.image.get_height())
 
-            screen.blit(self.image, self.image_rect)
+                screen.blit(self.image, self.image_rect)
 
     def draw_interaction_circle(self, screen, offset):
         if not self.key_found:
@@ -612,9 +618,9 @@ class NPC(GameObject):
         self.images = images
         self.interacting = False
         self.current_text_box = None
-        self.current_text_box_index = None
         self.text = text
-        self.text_boxes = []
+        print(self.text)
+        self.text_boxes = {}
         self.icon = icon
         self.text_font = pygame.font.Font('assets/fonts/pressstart2p.ttf', 20)
         self.text_colour = (255, 255, 255)
@@ -626,12 +632,18 @@ class NPC(GameObject):
     def set_icon(self, icon):
         self.icon = icon
 
+    def get_current_text_box(self):
+        return self.current_text_box
+
     def add_text_boxes(self, screen):
         if self.text is not None:
             for text in self.text:
-                if text[0] == 1:
-                    text[0] = self.icon
-                self.text_boxes.append(TextBox(self.controller, screen, text[1], text[0]))
+                if text[1]['speaker'] == 1:
+                    text[1]['speaker'] = self.icon
+                self.text_boxes[text[0]] = TextBox(self.controller, screen, text[0], text[1]['text'], text[1]['speaker'], text[1]['object'], text[1]['choices'])
+
+            print(self.text_boxes)
+            #controller, screen, name, text, icon, object
 
 
     def interact(self):
@@ -639,14 +651,16 @@ class NPC(GameObject):
             self.interacting = True
             if len(self.text_boxes) != 0:
                 if self.current_text_box is None:
-                    self.current_text_box = self.text_boxes[0]
-                    self.current_text_box_index = 0
+                    self.current_text_box = self.text_boxes['start']
+
         else:
-            self.current_text_box_index += 1
-            if self.current_text_box_index == len(self.text_boxes):
-                self.stop_interaction()
-            else:
-                self.current_text_box = self.text_boxes[self.current_text_box_index]
+            self.stop_interaction()
+
+    def choose_button(self, name):
+        if name is not None:
+            self.current_text_box = self.text_boxes[name]
+        else:
+            self.stop_interaction()
 
     def stop_interaction(self):
         self.interacting = False
@@ -673,9 +687,12 @@ class NPC(GameObject):
             self.current_text_box.draw()
 
 class TextBox:
-    def __init__(self, controller, screen, text, icon):
+    def __init__(self, controller, screen, name, text, icon, object, choices):
         self.controller = controller
         self.text = text
+        self.object = object
+        self.choices = choices
+        self.name = name
         self.text_font = pygame.font.Font('assets/fonts/pixeled.ttf', 5*PIXEL_SCALER_UI)
         self.text_colour = (98, 78, 80)
         self.screen = screen
@@ -706,12 +723,40 @@ class TextBox:
         self.icon = pygame.transform.scale(self.icon, (self.icon.get_width() * PIXEL_SCALER_UI, self.icon.get_height() * PIXEL_SCALER_UI))
         self.icon_rect = pygame.Rect(self.pos[0] + 138 * PIXEL_SCALER_UI, self.pos[1] - self.icon_bg.get_height() + 3 * PIXEL_SCALER_UI, self.icon.get_width(), self.icon.get_height())
 
+        self.choices_box = pygame.image.load('assets/text_box_interactions/option_bg.png').convert_alpha()
+        self.choices_box = pygame.transform.scale(self.choices_box, (self.choices_box.get_width() * PIXEL_SCALER_UI, self.choices_box.get_height() * PIXEL_SCALER_UI))
+
+        self.choices_buttons = []
+        number_of_buttons = 0
+        for choice in self.choices:
+            button = Button(self.screen, self.pos[0] - 1 * PIXEL_SCALER_UI, self.pos[1] + 16 * PIXEL_SCALER_UI * number_of_buttons + 2 * PIXEL_SCALER_UI,
+             16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None,
+             ['assets/buttons/option_key/1.png', 'assets/buttons/option_key/2.png'])
+            text_rect = pygame.Rect(self.pos[0] + 16 * PIXEL_SCALER_UI,
+                                    self.pos[1] + 16 * PIXEL_SCALER_UI * number_of_buttons + 2 * PIXEL_SCALER_UI,
+                                         self.choices_box.get_width(), self.choices_box.get_height())
+            text = self.text_font.render(f"{choice[0]}", True, self.text_colour)
+
+            self.choices_buttons.append([button, text_rect, text, choice[1]])
+
+            number_of_buttons += 1
+
+    def get_choices(self):
+        return self.choices
+
+    def get_choices_buttons(self):
+        return self.choices_buttons
 
     def draw(self):
         self.screen.blit(self.text_bg, self.text_bg_rect)
         self.screen.blit(self.icon_bg, self.icon_bg_rect)
         self.screen.blit(self.icon, self.icon_rect)
         self.screen.blit(self.text, (self.text_bg_rect.x + 4 * PIXEL_SCALER_UI, self.text_bg_rect.y + 0 * PIXEL_SCALER_UI))
+
+        for button in self.choices_buttons:
+            button[0].draw()
+            self.screen.blit(self.choices_box, button[1])
+            self.screen.blit(button[2], pygame.Rect(button[1].x + 4 * PIXEL_SCALER_UI, button[1].y, button[1].width, button[1].height))
 
 
 #

@@ -1,4 +1,4 @@
-dimensions = (14, 12)
+dimensions = (12, 14)
 start = (1, 1)
 player = 'starchy'
 

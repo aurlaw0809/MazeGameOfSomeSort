@@ -60,7 +60,7 @@ class GameGUI:
                     [self.screen, 20 + 16 * 6 * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, ['assets/buttons/e_key_active/1.png', 'assets/buttons/e_key_active/2.png']]
                     ]
 
-        walls, glass_walls, floors, water, keys, scavenger, npcs, player = load_map('map2.txt')
+        walls, glass_walls, floors, water, keys, scavenger, npcs, player = load_map('map3.txt')
 
         npcs = [npc + [self.screen] for npc in npcs]
         scavenger = [[self.screen] + thing for thing in scavenger]
@@ -116,6 +116,9 @@ class GameGUI:
 
     def _handle_input(self):
         for event in pygame.event.get():
+
+            if self.player.get_interacting_npc() is not None:
+                choices = self.player.get_interacting_npc().get_current_text_box().get_choices_buttons()
 
             if event.type == pygame.QUIT or event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 self.running = False

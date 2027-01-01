@@ -29,7 +29,7 @@ keys = [[1, (1, 3), (2, 4)],
         [2, (6, 6), (4, 2)],
         ]
 
---------------use [key number, key index pos, door index pos]
+--------------use [key name, key index pos, door index pos], set key index pos to none if not drawn on map
 
 water = [(3, 5), (3, 6)]
 

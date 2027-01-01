@@ -56,7 +56,7 @@ class Game:
         pass
 
     def add_key(self, key):
-        self.keys.append(Key(self, key[0], key[1], key[2], key[3], key[4], key[5], key[6], key[7]))
+        self.keys.append(Key(self, key[0], key[1], key[2], key[3], key[4], key[5], key[6], key[7], key[8]))
         #controller, name, pos, size, image, colour, door_pos, door_size, door_images'
         self.add_into_everything(self.keys[-1])
         self.add_into_everything((self.keys[-1]).door)
@@ -190,7 +190,7 @@ class Game:
         for key in self.keys:
             if (((key.get_pos()[0] + key.get_size() / 2) - (self.player.get_pos()[0] + self.player.get_size() / 2)) ** 2 +
                     ((key.get_pos()[1] - key.get_size() / 2) - (self.player.get_pos()[1] - self.player.get_size() / 2)) ** 2 <= (key.get_interaction_radius()) ** 2):
-                if not key.get_key_found() and not self.is_line_blocked(key):
+                if not key.get_key_found() and not self.is_line_blocked(key) and key.get_on_map():
                     possibilities.append(key)
 
             front_entry = False
