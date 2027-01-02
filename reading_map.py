@@ -6,6 +6,7 @@ import stored_variables
 SCREEN_SIZE = stored_variables.SCREEN_SIZE
 PIXEL_SCALER = stored_variables.PIXEL_SCALER
 PIXEL_SCALER_UI = stored_variables.PIXEL_SCALER_UI
+SCREEN_PADDING = stored_variables.SCREEN_PADDING
 
 def load_map(filename):
     map_data = {}
@@ -172,7 +173,7 @@ def convert_keys(p_keys):
         button_row = len(scavenger)%2
         button_col = len(scavenger)//2
 
-        scavenger.append([20 + 16 * (8 + button_col) * PIXEL_SCALER_UI, SCREEN_SIZE[1] - 20 - 16 * PIXEL_SCALER_UI * (button_row+1), 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, button_images])
+        scavenger.append([SCREEN_PADDING + 16 * (8 + button_col) * PIXEL_SCALER_UI, SCREEN_SIZE[1] - SCREEN_PADDING - 16 * PIXEL_SCALER_UI * (button_row+1), 16 * PIXEL_SCALER_UI, 16 * PIXEL_SCALER_UI, 0, None, None, None, None, None, None, None, 'P', False, None, button_images])
 
     return keys, scavenger
 
